@@ -18,11 +18,6 @@
   标签：功能
   优先级：low
   首版核心功能要实现各个报告的自动化产出
-- [ ] 浮动行表列字段全量筛选
-  服务：电子表格
-  标签：功能
-  优先级：medium
-  需求：https://proinnova.yuque.com/ys1krd/ah9dqq/ggsiyovvbtit4i13
 
 ## 进行中
 - [ ] 替换es中间件
@@ -31,27 +26,18 @@
   优先级：medium
   截止：2026-12-18
   分支：codex/search-middleware-replacement
-- [ ] 电子表格Sheet名、单元格支持多语言
-  服务：电子表格
-  标签：功能
-  优先级：high
-  分支：codex/sheet-multilingual
-  需求：https://proinnova.yuque.com/ys1krd/ah9dqq/kvcc4ecepsxi7of0#mxXAG
-- [ ] 电子表格对齐方式+表头自动换行
+- [ ] 浮动行表列字段全量筛选
   服务：电子表格
   标签：功能
   优先级：medium
-  分支：codex/table-display-settings
-  需求：https://proinnova.yuque.com/ys1krd/ah9dqq/qxg7bwt20e9mf45f
+  分支：codex/floating-column-conditions
+  需求：https://proinnova.yuque.com/ys1krd/ah9dqq/ggsiyovvbtit4i13
+- [ ] 【蚂蚁】center覆盖率攻坚
+  服务：电子表格
+  标签：琐事
+  优先级：high
 
 ## 等待中
-- [ ] 电子表格属性与币种公式
-  服务：电子表格
-  标签：功能
-  优先级：high
-  截止：2026-10-30
-  分支：feat/filter-ud-currency
-  需求文档：https://proinnova.yuque.com/ys1krd/ah9dqq/et4df44r0oru7n2l
 - [ ] license认证增加人数控制
   服务：平台
   标签：迭代
@@ -59,48 +45,48 @@
   截止：2026-11-06
   分支：codex/license-user-count
   需求文档：https://proinnova.yuque.com/ys1krd/deepfos/bldqus9e6z409zeo
+- [ ] 电子表格Sheet名、单元格支持多语言
+  服务：电子表格
+  标签：功能
+  优先级：high
+  分支：codex/sheet-multilingual
+  需求：https://proinnova.yuque.com/ys1krd/ah9dqq/kvcc4ecepsxi7of0#mxXAG
 - [ ] 电子表格支持全部下载中心导出
   服务：电子表格
   标签：优化
   优先级：medium
   分支：codex/download-center-enable
-- [ ] 作业日志增加权限校验
+- [ ] 【蚂蚁】center漏洞修复
+  服务：电子表格
+  标签：琐事
+  优先级：high
+  截止：2026-11-13
+- [ ] 电子表格对齐方式+表头自动换行
+  服务：电子表格
+  标签：功能
+  优先级：medium
+  分支：codex/table-display-settings
+  需求：https://proinnova.yuque.com/ys1krd/ah9dqq/qxg7bwt20e9mf45f
+- [ ] 普罗米修斯路径gateway拦截
+  服务：平台
+  标签：优化
+  优先级：high
+
+## 近期完成
+- [x] 作业日志增加权限校验
   服务：平台
   标签：功能, 迭代
   优先级：medium
   截止：2026-11-06
   分支：codex/job-batch-remove-permission
   需求文档：https://proinnova.yuque.com/ys1krd/deepfos/qcoihdnb1z4n3r4g
-- [ ] 蚂蚁用户user_id更换规则
-  服务：平台
-  标签：优化
-  优先级：medium
-  截止：2026-11-10
-
-## 近期完成
-- [x] 电子表格按钮默认更改
+- [x] 电子表格属性与币种公式
   服务：电子表格
-  标签：优化
-  优先级：low
-  截止：2026-11-02
-  分支：codex/hide-new-workbook-refresh-buttons
-  刷新当前/刷新全部/重置 按钮默认隐藏
-- [x] 蚂蚁压测覆盖率95%攻坚
-  服务：平台
+  标签：功能
   优先级：high
-  截止：2026-11-13
-- [x] 【三一】网关http客户端优化
-  服务：平台
-  标签：优化
-  优先级：low
-  分支：jdk21
-- [x] 平台新增企业审查日志角色
-  服务：平台
-  标签：迭代, 功能
-  优先级：medium
-  截止：2026-11-02
-  分支：codex/enterprise-log-auditor
-  需求文档：https://proinnova.yuque.com/ys1krd/deepfos/iledk2hr3zlw0p4i
+  截止：2026-10-30
+  分支：feat/filter-ud-currency
+  需求文档：https://proinnova.yuque.com/ys1krd/ah9dqq/et4df44r0oru7n2l
 
 ## 已完成
 - [x] 徐工企业logo上传限制
@@ -175,6 +161,25 @@
   优先级：medium
   截止：2026-11-05
   原因：mysql兼容模式下无法解开4M传输大小限制
+- [x] 平台新增企业审查日志角色
+  服务：平台
+  标签：迭代, 功能
+  优先级：medium
+  截止：2026-11-02
+  分支：codex/enterprise-log-auditor
+  需求文档：https://proinnova.yuque.com/ys1krd/deepfos/iledk2hr3zlw0p4i
+- [x] 【三一】网关http客户端优化
+  服务：平台
+  标签：优化
+  优先级：low
+  分支：jdk21
+- [x] 电子表格按钮默认更改
+  服务：电子表格
+  标签：优化
+  优先级：low
+  截止：2026-11-02
+  分支：codex/hide-new-workbook-refresh-buttons
+  刷新当前/刷新全部/重置 按钮默认隐藏
 - [x] 禁止多端登录
   优先级：high
   截止：2026-08-25
@@ -214,6 +219,15 @@
   优先级：low
   Account分支：perf_hy_1102
   考虑合并
+- [x] 蚂蚁用户user_id更换规则
+  服务：平台
+  标签：优化
+  优先级：medium
+  截止：2026-11-10
+- [x] 蚂蚁压测覆盖率95%攻坚
+  服务：平台
+  优先级：high
+  截止：2026-11-13
 - [x] 平台交接
   优先级：high
   截止：2026-09-03

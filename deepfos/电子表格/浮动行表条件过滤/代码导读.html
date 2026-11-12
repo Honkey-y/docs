@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>浮动行表条件过滤 · 后端代码导读</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f7fa;
+      --surface: #fff;
+      --text: #182334;
+      --muted: #647184;
+      --line: #dce3eb;
+      --accent: #176a82;
+      --soft: #eaf4f7;
+      --code: #f1f4f8;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --bg: #131820;
+        --surface: #1c232d;
+        --text: #e3eaf2;
+        --muted: #a8b5c6;
+        --line: #354152;
+        --accent: #86d0e3;
+        --soft: #203a45;
+        --code: #141b24;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.7 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+    }
+    main { max-width: 1180px; margin: auto; padding: 32px 24px 48px; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: 28px; line-height: 1.4; font-weight: 600; }
+    h2 { font-size: 21px; font-weight: 600; }
+    h3 { font-size: 17px; font-weight: 600; }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    button, input { font: inherit; }
+    button, a { touch-action: manipulation; }
+    button { cursor: pointer; }
+    button:focus-visible, a:focus-visible, input:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+    code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    code { overflow-wrap: anywhere; }
+    pre {
+      margin: 12px 0 0;
+      padding: 16px;
+      background: var(--code);
+      border-radius: 8px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+    .eyebrow { color: var(--accent); margin-bottom: 8px; font-size: 13px; }
+    .muted, .meta { color: var(--muted); }
+    .meta { margin-top: 12px; font-size: 13px; }
+    nav { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 20px; }
+    section { margin-top: 36px; scroll-margin-top: 16px; }
+    .intro { margin-top: 8px; color: var(--muted); }
+    .walkthrough {
+      display: grid;
+      grid-template-columns: minmax(260px, .9fr) minmax(0, 1.35fr);
+      gap: 28px;
+      align-items: start;
+      margin-top: 20px;
+    }
+    .flow { list-style: none; padding: 0; margin: 0; }
+    .flow li { position: relative; padding-bottom: 24px; }
+    .flow li:not(:last-child)::after {
+      content: "↓";
+      position: absolute;
+      bottom: -1px;
+      left: 20px;
+      color: var(--muted);
+      line-height: 24px;
+    }
+    .step {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr);
+      align-items: start;
+      gap: 12px;
+      padding: 14px;
+      text-align: left;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+    }
+    .step[aria-pressed="true"] { background: var(--soft); border-color: var(--accent); }
+    .number {
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--code);
+      color: var(--accent);
+      font-size: 13px;
+    }
+    .step strong { display: block; font-size: 15px; font-weight: 500; }
+    .method { display: block; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+    .route { display: block; color: var(--accent); font-size: 12px; margin-top: 4px; }
+    .detail {
+      position: sticky;
+      top: 20px;
+      min-width: 0;
+      padding: 24px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+    .tag { color: var(--accent); font-size: 13px; margin-bottom: 6px; }
+    .path { display: block; margin-top: 10px; color: var(--muted); font-size: 12px; user-select: all; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 12px; }
+    .copy {
+      padding: 5px 11px;
+      color: var(--accent);
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      font-size: 13px;
+    }
+    #copy-status { color: var(--muted); font-size: 12px; }
+    dl { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 10px 14px; margin: 20px 0; }
+    dt { color: var(--muted); }
+    dd { margin: 0; overflow-wrap: anywhere; }
+    .notes { padding-left: 20px; margin: 12px 0 0; }
+    .notes li { margin-bottom: 6px; }
+    .panel { margin-top: 18px; padding: 22px; background: var(--surface); border-radius: 10px; }
+    .columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .columns > div { min-width: 0; }
+    .controls { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; margin: 12px 0; }
+    .controls label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+    input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--accent); }
+    .mapping { margin: 12px 0; color: var(--muted); font-size: 13px; }
+    .mapping code { color: var(--text); }
+    .explain { margin-top: 14px; color: var(--muted); }
+    .state-flow { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+    .state-node { padding: 10px 14px; background: var(--code); border-radius: 6px; }
+    .arrow { color: var(--muted); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+    th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-weight: 500; color: var(--muted); }
+    footer { margin-top: 30px; color: var(--muted); font-size: 13px; }
+    @media (max-width: 740px) {
+      main { padding: 24px 16px 36px; }
+      h1 { font-size: 24px; }
+      .walkthrough, .columns { grid-template-columns: 1fr; }
+      .detail { position: static; padding: 18px; }
+      .flow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .flow li { padding: 0; }
+      .flow li::after { display: none; }
+      .step { height: 100%; padding: 10px; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; }
+      .number { width: 22px; height: 22px; }
+      .step strong { font-size: 13px; }
+      .panel { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">DeepTable · 一期后端 · 代码导读</p>
+    <h1>浮动行表条件过滤</h1>
+    <p class="intro">从请求进入，到条件生成，再到数据库计数和分页。点击步骤，对照实际类、方法和关键语句阅读。</p>
+    <p class="meta">评审中 · 2026-11-09 · 代码基准 c9d652b · 分支 codex/floating-column-conditions</p>
+    <nav aria-label="页面与文档导航">
+      <a href="#chain">调用流程</a>
+      <a href="#example">请求转 SQL 示例</a>
+      <a href="#state">条件保存与内部绑定</a>
+      <a href="说明.md">功能入口</a>
+      <a href="规划/一期后端功能与技术方案.md">后端规划</a>
+    </nav>
+  </header>
+
+  <section id="chain" aria-labelledby="chain-title">
+    <h2 id="chain-title">沿调用链看修改点</h2>
+    <p class="intro">建议重点阅读第 2、4、5、6、7 步。第 6 步仅在维度层级条件下执行。</p>
+    <div class="walkthrough">
+      <ol class="flow" id="flow" aria-label="后端调用步骤"></ol>
+      <article class="detail" id="detail" aria-live="polite" aria-labelledby="detail-title">
+        <p class="tag" id="detail-tag"></p>
+        <h3 id="detail-title"></h3>
+        <code class="path" id="source-path"></code>
+        <div class="actions">
+          <button class="copy" id="copy-source" type="button">复制源码定位</button>
+          <a id="open-source" target="_blank" rel="noopener">打开本地源码</a>
+          <span id="copy-status" role="status"></span>
+        </div>
+        <dl>
+          <dt>输入</dt><dd id="detail-input"></dd>
+          <dt>输出</dt><dd id="detail-output"></dd>
+        </dl>
+        <ul class="notes" id="detail-notes"></ul>
+        <p class="meta">关键代码节选</p>
+        <pre><code id="detail-code"></code></pre>
+      </article>
+    </div>
+  </section>
+
+  <section id="example" aria-labelledby="example-title">
+    <h2 id="example-title">年龄与部门条件如何变成 SQL</h2>
+    <p class="intro">教学示例使用 records 数据表。年龄取开区间，部门选 EAST 及其后代。</p>
+    <div class="panel">
+      <div class="controls">
+        <label><input id="with-dimension" type="checkbox" checked>加入部门“成员及后代”条件</label>
+      </div>
+      <p class="mapping">
+        已加载的列配置将 <code>ageCol → 数字类型 → t1.age</code>、
+        <code>deptCol → 维度类型 → t1.department</code>。
+      </p>
+      <div class="columns">
+        <div><h3>调用方提交的完整条件</h3><pre><code id="request-example"></code></pre></div>
+        <div><h3>计数与取页使用的过滤结构</h3><pre><code id="sql-example"></code></pre></div>
+      </div>
+      <p class="explain" id="example-explanation" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section id="state" aria-labelledby="state-title">
+    <h2 id="state-title">前端保存条件，后端内部绑定参数</h2>
+    <p class="intro">fillFloatingPagingParam 按 sheetId 与 districtId，将本次请求参数放入对应的查询区域。</p>
+    <div class="panel">
+      <div class="state-flow" aria-label="条件从前端进入后端的流向">
+        <span class="state-node">前端已确认条件</span><span class="arrow" aria-hidden="true">→</span>
+        <span class="state-node">floatingPageParams</span><span class="arrow" aria-hidden="true">→</span>
+        <span class="state-node">区域运行时对象</span><span class="arrow" aria-hidden="true">→</span>
+        <span class="state-node">SQL 条件</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>内容</th><th>负责位置</th><th>代码行为</th></tr></thead>
+          <tbody>
+            <tr><td>已确认条件与面板回显</td><td>前端状态</td><td>确认、翻页和刷新时提交当前区域完整条件。</td></tr>
+            <tr><td>本次区域条件</td><td>FloatingTableInfoDTO.columnConditions</td><td>内部取数使用。JsonIgnore 与 JSONField 控制序列化，响应中排除该字段。</td></tr>
+            <tr><td>筛选后的分页信息</td><td>pagingDetail</td><td>后端返回 totalPage、currentPage 和 pageSize，实际页码可能按总页数校正。</td></tr>
+            <tr><td>失败信息</td><td>区域 errorMsg</td><td>成功零结果与失败分别处理，调用方据此保留旧结果和已确认条件。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="explain">条件缺省或空列表会清除本次列头限制。同列最后一项生效，不同列按 AND 组合。</p>
+    </div>
+  </section>
+  <footer>
+    <p>代码定位基于当前本地工作树，示例数据表与成员均为教学数据。</p>
+    <p><a href="代码执行计划/2026-11-06-一期后端条件过滤实施计划.md">实施与验证记录</a></p>
+  </footer>
+</main>
+
+<script type="application/json" id="guide-data">{"sourceRoot": "/Users/yang/deepfinance_project/worktrees/deepfos-planning-floating-column-conditions/", "steps": [{"title": "接收完整查询参数", "method": "WorkbookControllerV2.dataQueryV2", "kind": "已有入口", "file": "deep-table/src/main/java/com/proinnova/deeptable/workbookv2/rest/WorkbookControllerV2.java", "line": 315, "input": "WorkbookDataQueryParam，包含工作簿身份、Sheet 范围和 floatingPageParams。", "output": "交给原有工作簿查询委托服务。", "notes": ["新增字段位于 FloatingPagingParamDTO.columnConditions，条件项包含 columnId、operator、values。", "翻页时由调用方继续提交完整已确认条件。"], "snippet": "    public WorkbookDataDTO dataQueryV2(@RequestBody WorkbookDataQueryParam workbookDataQueryParam) {\n        logger.info(\"dataQueryV2 param = {}\", JSONObject.toJSONString(workbookDataQueryParam));\n        long start = System.currentTimeMillis();\n        WorkbookDataDTO dto = null;\n        boolean allSheetError = false;\n        String errorMsg = null;\n        try {\n            dto = workbookManageDelegateService.queryWorkbookDataV2(workbookDataQueryParam);\n        } catch (WorkbookDataQueryException e) {\n            allSheetError = e.isAllSheetError();\n            errorMsg = e.getFullErrorMsg();\n            dto = e.getDto();\n        } catch (Exception e) {\n            if (workbookDataQueryParam.isFirstOpen()) {\n                workbookQueryLogService.failQueryLog(workbookDataQueryParam.getWbName(),\n                        workbookDataQueryParam.getWbPath(),", "route": null}, {"title": "绑定到目标区域", "method": "fillFloatingPagingParam", "kind": "本期修改 · 内部传参", "file": "deep-table/src/main/java/com/proinnova/deeptable/workbookv2/service/impl/WorkbookManageServiceImplV2.java", "line": 3745, "input": "本次 floatingPageParams 与已加载的浮动区域列表。", "output": "区域中的 currentPage 和内部 columnConditions。", "notes": ["按 sheetId 与 districtId 建立匹配，区域之间分别绑定各自条件。", "每次绑定完整条件，参数缺省即清除本次限制。", "这个赋值让原有取数接口可以直接从区域对象读取本次条件。"], "snippet": "    private void fillFloatingPagingParam(List\u003cFloatingPagingParamDTO\u003e floatingPageParams,\n            List\u003cFloatingTableInfoDTO\u003e floatingTableInfo) {\n        if (CollectionUtils.isEmpty(floatingTableInfo)) {\n            return;\n        }\n        Map\u003cString, FloatingPagingParamDTO\u003e pagingParamDTOMap = CollectionUtils.isEmpty(floatingPageParams)\n                ? Collections.emptyMap() : floatingPageParams.stream().collect(\n                        Collectors.toMap(dto -\u003e dto.getSheetId() + \"-\u003e\" + dto.getDistrictId(),\n                                dto -\u003e dto, (k1, k2) -\u003e k1));\n        floatingTableInfo.forEach(floating -\u003e {\n            String fk = floating.getSheetId() + \"-\u003e\" + floating.getDistrictId();\n            FloatingPagingParamDTO pagingParamDTO = pagingParamDTOMap.get(fk);\n            // 每次请求重新绑定完整条件，参数缺省即清除，区域对象复用时也不会残留上次条件。\n            floating.setColumnConditions(pagingParamDTO == null ? null : pagingParamDTO.getColumnConditions());\n            if (pagingParamDTO != null \u0026\u0026 floating.isAllowPagination()) {\n                floating.getPagingDetail().setCurrentPage(pagingParamDTO.getCurrentPage());\n            }\n        });\n    }\n\n    /**\n     * 根据表达式批量获取区域上的维度信息\n     * ", "route": null}, {"title": "确认范围并分发取数", "method": "queryFloatingData → queryDatas", "kind": "本期修改 · 范围与错误", "file": "deep-table/src/main/java/com/proinnova/deeptable/workbookv2/service/impl/FloatingTableServiceImpl.java", "line": 142, "input": "携带本次条件的区域对象、数据源和权限上下文。", "output": "数据表浮动行查询结果，或区域 errorMsg。", "notes": ["列条件适用于开启分页的数据表浮动行。", "原有工厂负责分发取数，异常沿原有区域错误通道返回。"], "snippet": "    public void queryFloatingData(FloatingTableInfoDTO floatingTableInfoDTO,\n            FloatingDataSourceInfo floatingDataSourceInfo,\n            Map\u003cString, FilterDTO\u003e dimFilterMap,\n            boolean admin) {\n        try {\n            if (CollectionUtils.isNotEmpty(floatingTableInfoDTO.getColumnConditions())\n                    \u0026\u0026 (!floatingTableInfoDTO.isAllowPagination()\n                            || (floatingTableInfoDTO.getDsType() != null\n                                    \u0026\u0026 floatingTableInfoDTO.getDsType() != FloatingDataSourceType.TABLE))) {\n                throw new ValidationException(\"列头条件仅支持开启分页的数据表浮动行\");\n            }\n            IFloatingTableItemService floatingTableItemService = floatingTableItemServiceFactory\n                    .getFloatingTableItemService(floatingTableInfoDTO.getDsType());\n            floatingTableItemService.queryDatas(floatingTableInfoDTO, floatingDataSourceInfo, dimFilterMap, admin);\n        } catch (Exception e) {\n            logger.error(\"浮动表取数异常,sheetId = {},districtId= {},districtName = {}\",\n                    floatingTableInfoDTO.getSheetId(), floatingTableInfoDTO.getDistrictId(),\n                    floatingTableInfoDTO.getDistrictName(), e);\n            floatingTableInfoDTO.setErrorMsg(Lists.newArrayList(e.getMessage()));\n        }\n    }", "route": null}, {"title": "接入原有 SQL 条件", "method": "createWhereSql", "kind": "本期修改 · 查询接入", "file": "deep-table/src/main/java/com/proinnova/deeptable/workbookv2/service/floatingform/DatatableFloatingTableItemService.java", "line": 1165, "input": "原有工作簿筛选、用户权限、数据源条件与当前区域条件。", "output": "以 AND 组合的完整 WHERE 条件。", "notes": ["新增条件通过 columnConditionService.buildWhereSql 编译。", "各部分保留括号，维持原有 OR 条件的组合含义。", "本阶段得到的条件会同时进入计数和当前页查询。"], "snippet": "    private String createWhereSql(FloatingTableInfoDTO floatingTableInfoDTO,\n            RefDatatableDTO refDatatableDTO,\n            Map\u003cString, FilterDTO\u003e dimFilterMap,\n            boolean isSS,\n            String columnChar,\n            boolean admin) {\n        String screenSql = this.createScreenSql(floatingTableInfoDTO, dimFilterMap, isSS, columnChar, admin);\n        String authSql = this.createAuthSql(floatingTableInfoDTO, refDatatableDTO, isSS, columnChar);\n        String filterSql = this.createFilterSql(refDatatableDTO, isSS, columnChar);\n        String columnConditionSql = columnConditionService.buildWhereSql(floatingTableInfoDTO,\n                refDatatableDTO.getDatatableList().get(0).getElementType(), dimFilterMap, admin);\n        return this.joinWith(\" and \", Lists.newArrayList(screenSql, authSql, filterSql, columnConditionSql));\n    }\n\n    /**", "route": null}, {"title": "编译列头条件", "method": "FloatingColumnConditionService.buildWhereSql", "kind": "新增核心服务", "file": "deep-table/src/main/java/com/proinnova/deeptable/workbookv2/service/floatingform/FloatingColumnConditionService.java", "line": 72, "input": "columnConditions、区域 columnList、数据表类型和筛选权限上下文。", "output": "当前区域的列头 SQL 条件。", "notes": ["一次遍历列配置建立 Map，列定位工作为 O(C + F)，直接使用已加载元数据。", "同列最后一项生效，validateValues 按服务端字段类型校验运算符与值。", "buildPredicate 处理普通比较和成员集合，comparisonSql 与数据源配置共用标量运算。", "维度层级条件经过第 6 步后转成 IN，普通条件随后进入第 7 步。", "MemberBoundaryCodec.hierarchyExpression 根据本次成员、运算符和已有结构设置生成公式，保留父子成员标识。"], "snippet": "    public String buildWhereSql(FloatingTableInfoDTO table, String elementType,\n            Map\u003cString, FilterDTO\u003e filterMap, boolean admin) {\n        if (CollectionUtils.isEmpty(table.getColumnConditions())) {\n            return \"\";\n        }\n        // 直接索引本次已加载的列配置，C 列、F 个条件的定位成本为 O(C + F)。\n        Map\u003cString, FloatingTableColumnDTO\u003e columns = new HashMap\u003c\u003e();\n        for (FloatingTableColumnDTO column : table.getColumnList()) {\n            columns.put(column.getId(), column);\n        }\n        Map\u003cString, FloatingColumnConditionDTO\u003e conditions = new LinkedHashMap\u003c\u003e();\n        for (FloatingColumnConditionDTO condition : table.getColumnConditions()) {\n            if (condition == null || condition.getColumnId() == null) {\n                throw new ValidationException(\"列头条件缺少列 ID\");\n            }\n            // 同一列采用最后确认的条件，其他列继续以 AND 组合。\n            conditions.put(condition.getColumnId(), condition);\n        }", "route": "普通条件 → 第 7 步，层级条件 → 第 6 步"}, {"title": "展开维度层级成员", "method": "queryColumnConditionMembers", "kind": "本期新增适配 · 复用既有查询", "file": "deep-table/src/main/java/com/proinnova/deeptable/workbookv2/service/filter/DimensionFilterService.java", "line": 693, "input": "已选维度成员、层级运算符以及列配置中的权限和多版本上下文。", "output": "按业务键返回原始成员编码集合。", "notes": ["仅 IDESCENDANT、ICHILDREN、BASE 需要展开成员，等于、不等于及列表条件直接生成 SQL。", "相同完整查询语义先去重，再按服务地址批量查询。", "权限映射复用区域校验已算出的 column.rsIndex，通过 roleMappings 传给 fetchQueryParams。", "fetchQueryParams 沿用角色、角色组与多版本实体参数处理，列头条件省去重复读取权限方案的请求。", "展开结果交回 buildWhereSql 生成 IN，合法空集生成 1 = 0，失败返回区域错误。", "列头与旧联动筛选优先使用非空 expectedName，缺省时读取 name，SQL 按保存的父子标识或纯子编码匹配。"], "snippet": "    public Map\u003cString, Set\u003cString\u003e\u003e queryColumnConditionMembers(List\u003cFloatingTableScreenDTO\u003e screens,\n            Map\u003cString, FilterDTO\u003e filterMap, boolean admin, Map\u003cString, List\u003cInteger\u003e\u003e roleMappings) {\n        // 列头条件的权限映射来自已校验的区域列配置，无需重新查询权限方案。\n        List\u003cDimensionNameQueryDTO\u003e queries = fetchQueryParams(Map.of(), screens, admin, filterMap, roleMappings);\n        for (FloatingTableScreenDTO screen : screens) {\n            if (screen.isErrorTag()) {\n                throw new ValidationException(\"列[\" + screen.getColumnAlias() + \"]的维度条件解析失败：\"\n                        + screen.getErrorList().stream().map(FloatingTableVerifyErrorInfoDTO::getTipValue)\n                                .collect(Collectors.joining(\"；\")));\n            }\n        }\n        Map\u003cString, Set\u003cString\u003e\u003e results = Maps.newHashMap();\n        Map\u003cString, List\u003cDimensionNameQueryDTO\u003e\u003e queriesByServer = queries.stream()\n                .collect(Collectors.groupingBy(DimensionNameQueryDTO::getServerName));\n        queriesByServer.forEach((server, params) -\u003e {\n            List\u003cResponseResult\u003cMap\u003cString, List\u003cMap\u003cString, Object\u003e\u003e\u003e\u003e\u003e responses =\n                    dimensionService.queryDimensionMembersWithRs(server, params);\n            if (responses.size() != params.size()) {\n                throw new ValidationException(\"列头条件的维度批查结果数量不匹配\");\n            }\n            for (int i = 0; i \u003c params.size(); i++) {", "route": "仅维度层级条件执行"}, {"title": "计数并查询当前页", "method": "getDataList / buildCountSql", "kind": "本期修改 · 复用分页链路", "file": "deep-table/src/main/java/com/proinnova/deeptable/workbookv2/service/floatingform/DatatableFloatingTableItemService.java", "line": 2112, "input": "包含原有条件和新增列条件的 SQL。", "output": "当前页记录与筛选后的分页信息。", "notes": ["先计数，再按当前页和 pageSize 查询，计数为零时返回成功空结果。", "buildCountSql 对分组 SQL 包裹计数，统计分组后的记录数。", "计时拆为 countSql 与 executeSql，便于定位数据库耗时。"], "snippet": "    private List\u003cMap\u003cString, Object\u003e\u003e getDataList(FloatingTableInfoDTO floatingTableInfoDTO,\n            RefDatatableDTO refDatatableDTO,\n            StopWatch stopWatch,\n            String querySql) {\n        FloatingPagingDTO pd = floatingTableInfoDTO.getPagingDetail();\n        boolean allowPagination = floatingTableInfoDTO.isAllowPagination();\n        String serverName = refDatatableDTO.getDatatableList().get(0).getServerName();\n        String elementType = refDatatableDTO.getDatatableList().get(0).getElementType();\n        DataTableExecuteDTO dataTableExecuteDTO = new DataTableExecuteDTO();\n        dataTableExecuteDTO.setElementBaseInfoParamMap(floatingTableInfoDTO.getDatatableInfoMap());\n        if (allowPagination) {\n            stopWatch.start(\"findTableData countSql\");\n            DataTableExecuteDTO dataCountDTO = new DataTableExecuteDTO();\n            dataCountDTO.setSql(this.getCountSql(querySql));\n            dataCountDTO.setElementBaseInfoParamMap(floatingTableInfoDTO.getDatatableInfoMap());\n            List\u003cMap\u003cString, Object\u003e\u003e count = datatableService.executeSql(dataCountDTO, serverName);\n            stopWatch.stop();\n            int c = Integer.valueOf(count.get(0).get(\"c\").toString());\n            if (c == 0) {\n                pd.setCurrentPage(1);\n                pd.setTotalPage(1);\n                return Collections.EMPTY_LIST;\n            }\n            this.calculatePagingDetail(pd, c, floatingTableInfoDTO);\n            int pageSize = pd.getPageSize();\n            dataTableExecuteDTO.setSql(\n                    this.replenishPage(querySql, (pd.getCurrentPage() - 1) * pageSize, pageSize, elementType, true));\n        } else {\n            dataTableExecuteDTO.setSql(this.replenishPage(querySql, refDatatableDTO.getFrom(), refDatatableDTO.getTo(),\n                    elementType, false));\n        }\n        stopWatch.start(\"findTableData executeSql\");\n        List\u003cMap\u003cString, Object\u003e\u003e dataList = datatableService.executeSql(dataTableExecuteDTO, serverName);\n        stopWatch.stop();", "route": null}, {"title": "输出区域结果", "method": "FloatingTableInfoDTO", "kind": "本期修改 · 运行时字段控制", "file": "deep-table/src/main/java/com/proinnova/deeptable/workbookv2/dto/floatingform/FloatingTableInfoDTO.java", "line": 67, "input": "当前页业务记录、分页信息和可能的区域错误。", "output": "dataList、pagingDetail、errorMsg 等已有响应字段。", "notes": ["原有值描述和单元格权限处理继续在取页后执行。", "columnConditions 使用 JsonIgnore 与 JSONField 排除序列化。", "前端维护选择状态，后端返回计算出的实际页码和总页数。"], "snippet": "    @JsonIgnore\n    @JSONField(serialize = false, deserialize = false)\n    private List\u003cFloatingColumnConditionDTO\u003e columnConditions;", "route": null}]}</script>
+<script>
+  const guide = JSON.parse(document.getElementById("guide-data").textContent);
+  const flow = document.getElementById("flow");
+  let activeStep = 0;
+
+  guide.steps.forEach((step, index) => {
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "step";
+    button.dataset.step = String(index);
+    button.setAttribute("aria-controls", "detail");
+    button.setAttribute("aria-pressed", "false");
+    const number = document.createElement("span");
+    number.className = "number";
+    number.textContent = String(index + 1);
+    const body = document.createElement("span");
+    const title = document.createElement("strong");
+    title.textContent = step.title;
+    const method = document.createElement("code");
+    method.className = "method";
+    method.textContent = step.method;
+    body.append(title, method);
+    if (step.route) {
+      const route = document.createElement("span");
+      route.className = "route";
+      route.textContent = step.route;
+      body.append(route);
+    }
+    button.append(number, body);
+    button.addEventListener("click", () => selectStep(index));
+    item.append(button);
+    flow.append(item);
+  });
+
+  function selectStep(index) {
+    activeStep = index;
+    const step = guide.steps[index];
+    document.querySelectorAll(".step").forEach((button, buttonIndex) => {
+      button.setAttribute("aria-pressed", String(buttonIndex === index));
+    });
+    document.getElementById("detail-tag").textContent = "步骤 " + (index + 1) + " · " + step.kind;
+    document.getElementById("detail-title").textContent = step.title;
+    document.getElementById("source-path").textContent = guide.sourceRoot + step.file + ":" + step.line;
+    document.getElementById("open-source").href = "file://" + guide.sourceRoot + step.file + "#L" + step.line;
+    document.getElementById("detail-input").textContent = step.input;
+    document.getElementById("detail-output").textContent = step.output;
+    document.getElementById("detail-code").textContent = step.snippet;
+    document.getElementById("copy-status").textContent = "";
+    const notes = document.getElementById("detail-notes");
+    notes.replaceChildren();
+    step.notes.forEach((note) => {
+      const item = document.createElement("li");
+      item.textContent = note;
+      notes.append(item);
+    });
+  }
+
+  document.getElementById("copy-source").addEventListener("click", async () => {
+    const step = guide.steps[activeStep];
+    try {
+      await navigator.clipboard.writeText(guide.sourceRoot + step.file + ":" + step.line);
+      document.getElementById("copy-status").textContent = "已复制";
+    } catch {
+      document.getElementById("copy-status").textContent = "可选中上方路径手动复制";
+    }
+  });
+
+  function updateExample() {
+    const withDimension = document.getElementById("with-dimension").checked;
+    const conditions = [
+      { columnId: "ageCol", operator: "BETWEEN", values: ["10", "20"] }
+    ];
+    if (withDimension) {
+      conditions.push({ columnId: "deptCol", operator: "IDESCENDANT", values: ["EAST"] });
+    }
+    const request = {
+      wbName: "示例工作簿",
+      wbFolderId: "DIR_DEMO",
+      sheetIdList: ["sheet1"],
+      floatingPageParams: [
+        { sheetId: "sheet1", districtId: "district1", currentPage: 1, columnConditions: conditions }
+      ]
+    };
+    const where = [
+      "WHERE (t1.status = 'ACTIVE')",
+      "  AND (",
+      "    (t1.age > 10 AND t1.age < 20)"
+    ];
+    if (withDimension) {
+      where.push("    AND (t1.department IN (",
+        "      'EAST', 'EAST_SALES', 'EAST_FINANCE'",
+        "    ))");
+    }
+    where.push("  )");
+    const filters = where.join("\n");
+    const sql = [
+      "-- 计数",
+      "SELECT COUNT(1) c",
+      "FROM records t1",
+      filters + ";",
+      "",
+      "-- 当前页",
+      "SELECT t1.id, t1.age, t1.department",
+      "FROM records t1",
+      filters,
+      "ORDER BY t1.id",
+      "LIMIT 0, 20;"
+    ].join("\n");
+    document.getElementById("request-example").textContent = JSON.stringify(request, null, 2);
+    document.getElementById("sql-example").textContent = sql;
+    document.getElementById("example-explanation").textContent = withDimension
+      ? "本例经过维度展开。假设现有维度接口返回 EAST、EAST_SALES、EAST_FINANCE，编译为原始编码 IN 集合。示例原有条件为 status = ACTIVE，实际查询还会组合工作簿、权限和数据源的完整条件。"
+      : "本例只处理数字条件，直接生成严格开区间。列类型从已有区域元数据读取，随后与原有条件共同进入计数和当前页查询。";
+  }
+
+  document.getElementById("with-dimension").addEventListener("change", updateExample);
+  selectStep(4);
+  updateExample();
+</script>
+</body>
+</html>
