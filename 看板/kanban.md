@@ -36,15 +36,9 @@
   服务：电子表格
   标签：琐事
   优先级：high
+  会议上反馈下center抓取用例漂移情况
 
 ## 等待中
-- [ ] license认证增加人数控制
-  服务：平台
-  标签：迭代
-  优先级：high
-  截止：2026-11-06
-  分支：codex/license-user-count
-  需求文档：https://proinnova.yuque.com/ys1krd/deepfos/bldqus9e6z409zeo
 - [ ] 电子表格Sheet名、单元格支持多语言
   服务：电子表格
   标签：功能
@@ -67,12 +61,19 @@
   优先级：medium
   分支：codex/table-display-settings
   需求：https://proinnova.yuque.com/ys1krd/ah9dqq/qxg7bwt20e9mf45f
-- [ ] 普罗米修斯路径gateway拦截
+
+## 近期完成
+- [x] license认证增加人数控制
+  服务：平台
+  标签：迭代
+  优先级：high
+  截止：2026-11-06
+  分支：codex/license-user-count
+  需求文档：https://proinnova.yuque.com/ys1krd/deepfos/bldqus9e6z409zeo
+- [x] 普罗米修斯路径gateway拦截
   服务：平台
   标签：优化
   优先级：high
-
-## 近期完成
 - [x] 作业日志增加权限校验
   服务：平台
   标签：功能, 迭代

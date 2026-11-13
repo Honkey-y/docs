@@ -1,0 +1,27 @@
+%% 按本次已验证成功的 alpha 配置绘制。AUTH_CODE、ACCESS_TOKEN 为占位符。
+sequenceDiagram
+    autonumber
+    participant W as 网页／前端中转页
+    participant P as 先胜后端
+    participant F as 飞书认证服务
+
+    W->>P: GET https://alpha.deepfos.com/system-login-api/api/oauth/sso/authorize<br/>?enterpriseCode=default&ssoCode=feishu
+    Note over P: 按入口参数读取 SSO 配置<br/>配置中预先写入 state=default%2Cfeishu
+    P-->>W: HTTP 302，跳转飞书授权页
+    W->>F: GET https://accounts.feishu.cn/open-apis/authen/v1/authorize<br/>?client_id=cli_aa7c77ab10b91c1a&response_type=code<br/>&state=default%2Cfeishu<br/>&scope=contact%3Auser.email%3Areadonly+contact%3Auser.phone%3Areadonly<br/>&redirect_uri=https://alpha-account.deepfos.com/login/redirect
+    F-->>W: HTTP 302，回到前端中转页<br/>https://alpha-account.deepfos.com/login/redirect<br/>?code=AUTH_CODE&state=default%2Cfeishu
+    Note over W: 前端解析 URL 查询参数<br/>%2C 解码为逗号<br/>得到 state = default,feishu
+    W->>P: POST https://alpha-account.deepfos.com/system-login-api/api/oauth/sso/login-sso<br/>请求体携带 code = AUTH_CODE、state = default,feishu
+    Note over P: 后端在这里按逗号拆分 state<br/>state.split(",")[0] → enterpriseCode = default<br/>state.split(",")[1] → ssoCode = feishu<br/>state 缺失或无逗号时返回参数异常
+    P->>P: 读取企业 default 下的 feishu 配置
+    P->>F: POST https://accounts.feishu.cn/oauth/v3/token<br/>grant_type=authorization_code、code=AUTH_CODE<br/>使用已配置的 App ID、App Secret<br/>redirect_uri=https://alpha-account.deepfos.com/login/redirect
+    F-->>P: 返回 access_token = ACCESS_TOKEN
+    P->>F: GET https://open.feishu.cn/open-apis/authen/v1/user_info<br/>?access_token=ACCESS_TOKEN&code=AUTH_CODE
+    F-->>P: 返回用户信息<br/>data.name=yyyyy，字段权限控制邮箱、手机号
+    P->>P: 按企业、sso_code=feishu、username=yyyyy<br/>查询 sso_user_info，关联本地 user_id
+    alt 找到有效账号映射
+        P-->>W: 写入登录 Cookie<br/>返回 redirect=https://alpha.deepfos.com/system-account/workbench
+        W->>W: GET https://alpha.deepfos.com/system-account/workbench
+    else 缺少有效账号映射
+        P-->>W: 提示没有单点账户权限
+    end
