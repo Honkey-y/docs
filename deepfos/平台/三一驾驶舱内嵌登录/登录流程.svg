@@ -1,0 +1,111 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1460" viewBox="0 0 1600 1460" role="img" aria-labelledby="title description">
+  <title id="title">先胜直接登录与驾驶舱内嵌登录的各状态分支</title>
+  <desc id="description">两种入口都先判断先胜登录是否有效。有效则直接使用助手。先胜未登录或已过期时，再看三一认证中心登录是否有效。认证中心有效则自动登录先胜，认证中心未登录或已过期则先显示登录页，完成登录后使用助手。内嵌入口需要先进入驾驶舱，驾驶舱过期时先完成驾驶舱登录。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#74829a" />
+    </marker>
+    <style>text { font-family: Inter, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+.title { font-size: 32px; font-weight: 650; fill: #17233d; }
+.subtitle { font-size: 21px; fill: #58677e; }
+.heading { font-size: 27px; font-weight: 650; fill: #25334b; }
+.caption { font-size: 19px; fill: #58677e; }
+.node { font-size: 24px; font-weight: 600; fill: #25334b; }
+.detail { font-size: 19px; fill: #58677e; }
+.success { font-size: 23px; font-weight: 600; fill: #24724e; }
+.branch-yes { font-size: 20px; font-weight: 600; fill: #24724e; }
+.branch-no { font-size: 19px; fill: #a36120; }
+.edge { fill: none; stroke: #74829a; stroke-width: 2.5; marker-end: url(#arrow); }
+</style>
+  </defs>
+  <rect x="0" y="0" width="1600" height="1460" rx="0" fill="#f7f9fc" stroke="#f7f9fc" />
+  <text x="30" y="66" class="title" text-anchor="start">什么时候能直接用，什么时候需要登录？</text>
+  <text x="30" y="110" class="subtitle" text-anchor="start">按登录是否有效选择分支。还没登录和登录过期，都需要完成登录。</text>
+  <g id="normal-flow">
+    <rect x="30" y="150" width="740" height="1130" rx="18" fill="#ffffff" stroke="#d6e1ed" />
+    <text x="400" y="205" class="heading" text-anchor="middle">单独打开先胜</text>
+    <text x="400" y="242" class="caption" text-anchor="middle">直接打开先胜网页</text>
+    <rect x="350" y="275" width="360" height="80" rx="12" fill="#edf2ff" stroke="#b3c3ec" />
+    <text x="530" y="324" class="node" text-anchor="middle">用户打开先胜</text>
+    <path d="M530 365 L530 385" class="edge" />
+    <path d="M530 395 L680 465 L530 535 L380 465 Z" fill="#edf2ff" stroke="#aebfe6" stroke-width="2" />
+    <text x="530" y="457" class="node" text-anchor="middle">先胜登录</text>
+    <text x="530" y="491" class="node" text-anchor="middle">还有效吗？</text>
+    <path d="M370 465 H150 V505" class="edge" />
+    <text x="260.0" y="447" class="branch-yes" text-anchor="middle">还有效</text>
+    <g id="normal-local-valid">
+      <rect x="50" y="515" width="200" height="110" rx="12" fill="#eaf7f0" stroke="#a3d4b9" />
+      <text x="150" y="562" class="success" text-anchor="middle">直接打开助手</text>
+      <text x="150" y="597" class="detail" text-anchor="middle">正常使用</text>
+    </g>
+    <path d="M530 545 L530 675" class="edge" />
+    <text x="552" y="617" class="branch-no" text-anchor="start">已过期 / 未登录</text>
+    <path d="M530 685 L680 755 L530 825 L380 755 Z" fill="#edf2ff" stroke="#aebfe6" stroke-width="2" />
+    <text x="530" y="747" class="node" text-anchor="middle">三一认证中心</text>
+    <text x="530" y="781" class="node" text-anchor="middle">还有效吗？</text>
+    <path d="M370 755 H150 V795" class="edge" />
+    <text x="260.0" y="737" class="branch-yes" text-anchor="middle">还有效</text>
+    <g id="normal-center-valid">
+      <rect x="50" y="805" width="200" height="120" rx="12" fill="#eaf7f0" stroke="#a3d4b9" />
+      <text x="150" y="855" class="success" text-anchor="middle">先胜自动登录</text>
+      <text x="150" y="891" class="detail" text-anchor="middle">助手正常打开</text>
+    </g>
+    <path d="M530 835 L530 945" class="edge" />
+    <text x="552" y="897" class="branch-no" text-anchor="start">已过期 / 未登录</text>
+    <g id="normal-center-expired">
+      <rect x="350" y="955" width="360" height="100" rx="12" fill="#fff0ed" stroke="#e4b5ad" />
+      <text x="530" y="997" class="node" text-anchor="middle">显示三一登录页</text>
+      <text x="530" y="1031" class="detail" text-anchor="middle">用户需要完成登录</text>
+    </g>
+    <path d="M530 1065 L530 1140" class="edge" />
+    <text x="552" y="1110" class="branch-yes" text-anchor="start">完成登录</text>
+    <rect x="350" y="1150" width="360" height="80" rx="12" fill="#eaf7f0" stroke="#a3d4b9" />
+    <text x="530" y="1199" class="success" text-anchor="middle">进入先胜，助手可用</text>
+  </g>
+  <g id="embed-flow">
+    <rect x="830" y="150" width="740" height="1130" rx="18" fill="#ffffff" stroke="#d6e1ed" />
+    <text x="1200" y="205" class="heading" text-anchor="middle">在驾驶舱里打开助手</text>
+    <text x="1200" y="242" class="caption" text-anchor="middle">驾驶舱过期时，先完成驾驶舱登录</text>
+    <rect x="1150" y="275" width="360" height="80" rx="12" fill="#edf2ff" stroke="#b3c3ec" />
+    <text x="1330" y="324" class="node" text-anchor="middle">用户打开内嵌 AI 助手</text>
+    <path d="M1330 365 L1330 385" class="edge" />
+    <path d="M1330 395 L1480 465 L1330 535 L1180 465 Z" fill="#edf2ff" stroke="#aebfe6" stroke-width="2" />
+    <text x="1330" y="457" class="node" text-anchor="middle">先胜登录</text>
+    <text x="1330" y="491" class="node" text-anchor="middle">还有效吗？</text>
+    <path d="M1170 465 H950 V505" class="edge" />
+    <text x="1060.0" y="447" class="branch-yes" text-anchor="middle">还有效</text>
+    <g id="embed-local-valid">
+      <rect x="850" y="515" width="200" height="110" rx="12" fill="#eaf7f0" stroke="#a3d4b9" />
+      <text x="950" y="562" class="success" text-anchor="middle">直接打开助手</text>
+      <text x="950" y="597" class="detail" text-anchor="middle">正常使用</text>
+    </g>
+    <path d="M1330 545 L1330 675" class="edge" />
+    <text x="1352" y="617" class="branch-no" text-anchor="start">已过期 / 未登录</text>
+    <path d="M1330 685 L1480 755 L1330 825 L1180 755 Z" fill="#edf2ff" stroke="#aebfe6" stroke-width="2" />
+    <text x="1330" y="747" class="node" text-anchor="middle">三一认证中心</text>
+    <text x="1330" y="781" class="node" text-anchor="middle">还有效吗？</text>
+    <path d="M1170 755 H950 V795" class="edge" />
+    <text x="1060.0" y="737" class="branch-yes" text-anchor="middle">还有效</text>
+    <g id="embed-center-valid">
+      <rect x="850" y="805" width="200" height="120" rx="12" fill="#eaf7f0" stroke="#a3d4b9" />
+      <text x="950" y="855" class="success" text-anchor="middle">先胜自动登录</text>
+      <text x="950" y="891" class="detail" text-anchor="middle">助手正常打开</text>
+    </g>
+    <path d="M1330 835 L1330 945" class="edge" />
+    <text x="1352" y="897" class="branch-no" text-anchor="start">已过期 / 未登录</text>
+    <g id="embed-center-expired">
+      <rect x="1150" y="955" width="360" height="100" rx="12" fill="#fff0ed" stroke="#e4b5ad" />
+      <text x="1330" y="997" class="node" text-anchor="middle">助手里显示三一登录页</text>
+      <text x="1330" y="1031" class="detail" text-anchor="middle">用户需要完成登录</text>
+    </g>
+    <path d="M1330 1065 L1330 1140" class="edge" />
+    <text x="1352" y="1110" class="branch-yes" text-anchor="start">完成登录</text>
+    <rect x="1150" y="1150" width="360" height="80" rx="12" fill="#eaf7f0" stroke="#a3d4b9" />
+    <text x="1330" y="1199" class="success" text-anchor="middle">助手正常打开</text>
+  </g>
+  <rect x="30" y="1310" width="1540" height="105" rx="14" fill="#fff5e8" stroke="#edc18a" />
+  <text x="58" y="1347" class="caption" text-anchor="start">本次重复登录对应右图最后一条分支</text>
+  <text x="58" y="1391" class="heading" text-anchor="start">驾驶舱还有效，先胜需要登录，三一认证中心已过期。</text>
+  <text x="30" y="1446" class="caption" text-anchor="start">需要手动登录时，用户完成登录后才能继续使用助手。</text>
+</svg>
