@@ -26,17 +26,31 @@
   优先级：medium
   截止：2026-12-18
   分支：codex/search-middleware-replacement
-- [ ] 【蚂蚁】center覆盖率攻坚
-  服务：电子表格
-  标签：琐事
-  优先级：high
-- [ ] 【三一】飞书sso接入
+- [ ] 【三一】标准sso新增“授信票据”模式
+  服务：平台
+  标签：功能
+  优先级：critical
+  截止：2026-11-24
+  平台前后端分支：codex/trusted-ticket-sso
+  gateway分支：jdk21
+- [ ] 【宝胜】网关小概率丢响应包
   服务：平台
   标签：工单
   优先级：high
-  截止：2026-11-20
-  分支：proj_sanyi
-  fix：sso构建认证且重定向接口支持传入redirect&标准sso回调忽略ssoCode匹配
+  已增加启动参数多打印日志
+  web-gateway：
+  -Dreactor.netty.http.server.accessLogEnabled=true
+  -Dlogging.level.reactor.netty.http.server.AccessLog=INFO
+  -Dlogging.level.reactor.netty.http.client.HttpClientOperations=DEBUG
+  
+  deepfos-platform：
+  -Dserver.tomcat.accesslog.enabled=true
+  -Dserver.tomcat.accesslog.directory=/tmp/tomcat-access
+- [ ] 适配tid
+  服务：平台
+  标签：优化
+  优先级：medium
+  截止：2026-11-24
 
 ## 等待中
 - [ ] 电子表格支持全部下载中心导出
@@ -50,16 +64,18 @@
   优先级：medium
   分支：codex/floating-column-conditions
   需求：https://proinnova.yuque.com/ys1krd/ah9dqq/ggsiyovvbtit4i13
-- [ ] 【蚂蚁】同步修复筛选器联动层级空洞导致引用未替换
-  服务：电子表格
-  标签：工单
-  优先级：medium
-  分支：codex/fix-filter-cascade-level-gaps
 - [ ] 适配gaussdb-pg/mysql
   服务：平台
   标签：迭代
   优先级：critical
   截止：2026-11-20
+- [ ] 【三一】飞书sso接入
+  服务：平台
+  标签：工单
+  优先级：high
+  截止：2026-11-20
+  分支：proj_sanyi
+  fix：sso构建认证且重定向接口支持传入redirect&标准sso回调忽略ssoCode匹配
 
 ## 近期完成
 - [x] kingbase语句修复
@@ -70,18 +86,15 @@
   服务：平台
   标签：优化
   优先级：high
-- [x] 电子表格Sheet名、单元格支持多语言
+- [x] 【蚂蚁】center覆盖率攻坚
   服务：电子表格
-  标签：功能
+  标签：琐事
   优先级：high
-  分支：codex/sheet-multilingual
-  需求：https://proinnova.yuque.com/ys1krd/ah9dqq/kvcc4ecepsxi7of0#mxXAG
-- [x] 电子表格对齐方式+表头自动换行
+- [x] 【蚂蚁】同步修复筛选器联动层级空洞导致引用未替换
   服务：电子表格
-  标签：功能
+  标签：工单
   优先级：medium
-  分支：codex/table-display-settings
-  需求：https://proinnova.yuque.com/ys1krd/ah9dqq/qxg7bwt20e9mf45f
+  分支：codex/fix-filter-cascade-level-gaps
 
 ## 已完成
 - [x] 徐工企业logo上传限制
@@ -201,6 +214,18 @@
   标签：琐事
   优先级：high
   截止：2026-11-13
+- [x] 电子表格Sheet名、单元格支持多语言
+  服务：电子表格
+  标签：功能
+  优先级：high
+  分支：codex/sheet-multilingual
+  需求：https://proinnova.yuque.com/ys1krd/ah9dqq/kvcc4ecepsxi7of0#mxXAG
+- [x] 电子表格对齐方式+表头自动换行
+  服务：电子表格
+  标签：功能
+  优先级：medium
+  分支：codex/table-display-settings
+  需求：https://proinnova.yuque.com/ys1krd/ah9dqq/qxg7bwt20e9mf45f
 - [x] 禁止多端登录
   优先级：high
   截止：2026-08-25
