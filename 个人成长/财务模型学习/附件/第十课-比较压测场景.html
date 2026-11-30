@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>慢的是哪一段 · 财务模型学习</title>
+    <link rel="stylesheet" href="课程样式.css" />
+    <link rel="stylesheet" href="跟读样式.css" />
+    <script src="源码入口.js" defer></script>
+    <script src="互动练习.js" defer></script>
+    <script src="代码跟读.js" defer></script>
+  </head>
+  <body data-lesson="10">
+    <a class="skip" href="#content">跳到正文</a>
+    <header>
+      <div class="shell masthead">
+        <a class="brand" href="互动课堂.html">财务模型学习</a>
+        <nav class="course-links" aria-label="学习导航">
+          <a href="刷题.html?topic=diagnosis">刷题</a>
+          <a href="#code-reading-title">代码跟读</a>
+          <a href="../规划/学习计划.md">学习计划</a>
+        </nav>
+      </div>
+    </header>
+    <main class="shell">
+      <section class="hero" aria-labelledby="content">
+        <p class="eyebrow">第 10 课 / 共 12 课 · 内存计算和压测</p>
+        <h1 id="content" tabindex="-1">慢的是哪一段</h1>
+        <p class="lede">有人说报表慢。先拿秒表看一次要等多久，再拆开看看哪一步花了最多时间。</p>
+      </section>
+      <noscript
+        ><p class="callout">
+          在浏览器中启用 JavaScript 后可操作练习。也可以打开<a href="../练习/案例与题目.md">纸笔题目</a
+          >。
+        </p></noscript
+      >
+      <div class="lesson-workspace">
+        <section class="panel" aria-labelledby="lab-title">
+          <h2 id="lab-title">比较四种压测场景</h2>
+          <p class="first-look">
+            换一种请求方式，看看每秒做完多少，有多少失败，再看较慢的那些请求要等多久。
+          </p>
+          <div class="controls">
+            <div class="field">
+              <label for="load">工作负载</label
+              ><select id="load">
+                <option value="repeat">同一坐标重复读</option>
+                <option value="scatter">分散坐标读</option>
+                <option value="region">大动态区域</option>
+                <option value="mixed">读写混合</option>
+              </select>
+            </div>
+          </div>
+          <dl class="metrics">
+            <div>
+              <dt>总吞吐量</dt>
+              <dd id="throughput">50 请求/秒</dd>
+            </div>
+            <div>
+              <dt>失败率</dt>
+              <dd id="error-rate">0.5%</dd>
+            </div>
+            <div>
+              <dt>P95</dt>
+              <dd id="p95">240 毫秒</dd>
+            </div>
+            <div>
+              <dt>P99</dt>
+              <dd id="p99">420 毫秒</dd>
+            </div>
+          </dl>
+          <p class="callout" id="bottleneck-note">
+            代表轨迹中，成员解析花了 160 毫秒，数据库花了 45 毫秒。
+          </p>
+          <figure class="histogram" id="histogram">
+            <figcaption>该场景的 20 条演示延迟</figcaption>
+          </figure>
+          <p class="control-note">
+            吞吐量和失败率来自 20 秒模拟基线。柱图选取 20 个教学样本，用来理解延迟分布。
+          </p>
+          <p id="lab-announcement" class="visually-hidden" role="status"></p>
+        </section>
+        <section class="panel exercise-card" aria-labelledby="exercise-title">
+          <h2 id="exercise-title">随堂练习</h2>
+          <p id="prompt">读写混合场景中，20 秒完成 760 个请求。总吞吐量是多少？</p>
+          <form id="exercise" aria-describedby="prompt" autocomplete="off">
+            <div class="field">
+              <label for="answer">总吞吐量（请求/秒）</label
+              ><input type="number" id="answer" value="" min="0" max="10000" step="any" required />
+            </div>
+            <button type="submit">检查答案</button>
+            <p id="feedback" class="feedback" role="status"></p>
+          </form>
+          <details>
+            <summary>看提示</summary>
+            <p>将完成请求数除以采样时间。题目问的是总完成量。</p>
+          </details>
+        </section>
+      </div>
+      <section id="code-reading" class="panel" aria-labelledby="code-reading-title">
+        <h2 id="code-reading-title" tabindex="-1">代码跟读</h2>
+        <p id="code-reading-intro"></p>
+        <div class="codewalk-layout">
+          <ol class="codewalk-menu" id="codewalk-menu" aria-label="代码跟读步骤"></ol>
+          <section class="codewalk-panel" aria-labelledby="codewalk-title">
+            <h3 id="codewalk-title"></h3>
+            <p id="codewalk-plain" class="plain-step"></p>
+            <dl class="codewalk-io">
+              <div>
+                <dt>手上有什么</dt>
+                <dd id="codewalk-input"></dd>
+              </div>
+              <div>
+                <dt>这一步做什么</dt>
+                <dd id="codewalk-process"></dd>
+              </div>
+              <div>
+                <dt>会看见什么</dt>
+                <dd id="codewalk-output"></dd>
+              </div>
+            </dl>
+            <p id="codewalk-snippet-label" class="control-note" hidden></p>
+            <pre id="codewalk-snippet-box" hidden><code id="codewalk-snippet"></code></pre>
+            <div
+              class="table-scroll"
+              id="codewalk-data-container"
+              role="region"
+              aria-labelledby="codewalk-data-caption"
+              tabindex="0"
+            >
+              <table id="codewalk-data">
+                <caption id="codewalk-data-caption">
+                  本步骤的数据
+                </caption>
+                <thead>
+                  <tr></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p class="callout" id="codewalk-check"></p>
+            <details id="codewalk-excerpt" hidden>
+              <summary>Java 里怎么写</summary>
+              <pre><code></code></pre>
+            </details>
+            <ul class="codewalk-sources" id="codewalk-sources" aria-label="源码位置"></ul>
+          </section>
+        </div>
+      </section>
+      <section class="panel guide" aria-labelledby="guide-title">
+        <h2 id="guide-title">这一课记两件事</h2>
+        <p>吞吐量就是每秒做完多少个请求。把每次等待时间从短排到长，P95 大约是排到 95% 的那个位置。</p>
+        <p>有一次特别慢，可以先查那次。但要判断哪里经常慢，得对照多次计时。</p>
+        <p class="reading"><a href="../源码导读.md">源码导读</a></p>
+      </section>
+    </main>
+    <footer class="shell">
+      <nav class="lesson-nav" aria-label="切换课时">
+        <a href="第九课-同一格的两种取法.html">← 第 9 课</a><a href="互动课堂.html">查看全部课时</a
+        ><a href="第十一课-缓存写后竞态.html">第 11 课 →</a>
+      </nav>
+      <p>课堂使用虚构数据。<a href="../练习/案例与题目.md">纸笔题目</a></p>
+    </footer>
+  </body>
+</html>

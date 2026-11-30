@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>给数字写地址 · 财务模型学习</title>
+    <link rel="stylesheet" href="课程样式.css" />
+    <link rel="stylesheet" href="跟读样式.css" />
+    <script src="源码入口.js" defer></script>
+    <script src="互动练习.js" defer></script>
+    <script src="代码跟读.js" defer></script>
+  </head>
+  <body data-lesson="2">
+    <a class="skip" href="#content">跳到正文</a>
+    <header>
+      <div class="shell masthead">
+        <a class="brand" href="互动课堂.html">财务模型学习</a>
+        <nav class="course-links" aria-label="学习导航">
+          <a href="刷题.html?topic=dimension">刷题</a>
+          <a href="#code-reading-title">代码跟读</a>
+          <a href="../规划/学习计划.md">学习计划</a>
+        </nav>
+      </div>
+    </header>
+    <main class="shell">
+      <section class="hero" aria-labelledby="content">
+        <p class="eyebrow">第 2 课 / 共 12 课 · 认识数字和格子</p>
+        <h1 id="content" tabindex="-1">给数字写地址</h1>
+        <p class="lede">
+          同样是 10，可能是东店卖的 10 盒，也可能是西店卖的 10 盒。给数字写上标签，就知道是哪一个。
+        </p>
+      </section>
+      <noscript
+        ><p class="callout">
+          在浏览器中启用 JavaScript 后可操作练习。也可以打开<a href="../练习/案例与题目.md">纸笔题目</a
+          >。
+        </p></noscript
+      >
+      <div class="lesson-workspace">
+        <section class="panel" aria-labelledby="lab-title">
+          <h2 id="lab-title">选齐八个坐标</h2>
+          <p class="first-look">先选门店，再选科目，看下面的格子。事情越多，需要写清楚的标签越多。</p>
+          <div class="controls">
+            <div class="field">
+              <label for="entity">组织 Entity</label
+              ><select id="entity">
+                <option value="">选择组织</option>
+                <option value="TotalEntity">集团</option>
+                <option value="E01">东店</option>
+                <option value="E02">西店</option>
+                <option value="NoEntity">不区分组织</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="period">期间 Period</label
+              ><select id="period">
+                <option value="M01">1 月</option>
+                <option value="M02">2 月</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="channel">渠道 Channel</label
+              ><select id="channel">
+                <option value="TotalChannel">全部渠道</option>
+                <option value="Retail">零售</option>
+                <option value="Wholesale">批发</option>
+                <option value="NoChannel">不区分渠道</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="account">科目 Account</label
+              ><select id="account">
+                <option value="">选择科目</option>
+                <option value="Revenue">收入</option>
+                <option value="Cost">成本</option>
+                <option value="GrossProfit">毛利</option>
+                <option value="Qty">销量</option>
+                <option value="UnitPrice">平均售价</option>
+                <option value="GrossMargin">毛利率</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="scenario">场景 Scenario</label
+              ><select id="scenario">
+                <option value="Budget">预算</option>
+                <option value="Actual">实际</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="version">版本 Version</label
+              ><select id="version">
+                <option value="V1">编制版 V1</option>
+                <option value="V2">调整版 V2</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="year">财年 Year</label
+              ><select id="year">
+                <option value="2026">2026</option>
+                <option value="2027">2027</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="product">产品 Product</label
+              ><select id="product">
+                <option value="P01">原味饼干 P01</option>
+                <option value="P02">巧克力饼干 P02</option>
+              </select>
+            </div>
+          </div>
+          <ul class="tags" id="coordinates" aria-label="本次坐标"></ul>
+          <p class="callout" id="coordinate-result">选齐组织和科目后，就能查这个坐标。</p>
+          <details>
+            <summary>从成员树选标签</summary>
+            <div class="controls member-trees">
+              <div>
+                <h3>组织根</h3>
+                <ul>
+                  <li>
+                    <button
+                      type="button"
+                      class="secondary"
+                      data-dimension="entity"
+                      data-member="TotalEntity"
+                    >
+                      集团
+                    </button>
+                    <ul>
+                      <li>
+                        <button
+                          type="button"
+                          class="secondary"
+                          data-dimension="entity"
+                          data-member="E01"
+                        >
+                          东店
+                        </button>
+                      </li>
+                      <li>
+                        <button
+                          type="button"
+                          class="secondary"
+                          data-dimension="entity"
+                          data-member="E02"
+                        >
+                          西店
+                        </button>
+                      </li>
+                    </ul>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      class="secondary"
+                      data-dimension="entity"
+                      data-member="NoEntity"
+                    >
+                      不区分组织
+                    </button>
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h3>渠道根</h3>
+                <ul>
+                  <li>
+                    <button
+                      type="button"
+                      class="secondary"
+                      data-dimension="channel"
+                      data-member="TotalChannel"
+                    >
+                      全部渠道
+                    </button>
+                    <ul>
+                      <li>
+                        <button
+                          type="button"
+                          class="secondary"
+                          data-dimension="channel"
+                          data-member="Retail"
+                        >
+                          零售
+                        </button>
+                      </li>
+                      <li>
+                        <button
+                          type="button"
+                          class="secondary"
+                          data-dimension="channel"
+                          data-member="Wholesale"
+                        >
+                          批发
+                        </button>
+                      </li>
+                    </ul>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      class="secondary"
+                      data-dimension="channel"
+                      data-member="NoChannel"
+                    >
+                      不区分渠道
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </details>
+          <p id="lab-announcement" class="visually-hidden" role="status"></p>
+        </section>
+        <section class="panel exercise-card" aria-labelledby="exercise-title">
+          <h2 id="exercise-title">随堂练习</h2>
+          <p id="prompt">零售和批发可以独立填报，也要独立汇总。渠道放在哪里？</p>
+          <form id="exercise" aria-describedby="prompt" autocomplete="off">
+            <fieldset>
+              <legend>选一个答案</legend>
+              <div class="choice">
+                <input id="answer-0" value="0" type="radio" name="answer" required /><label
+                  for="answer-0"
+                  >给每家门店加一个固定属性</label
+                >
+              </div>
+              <div class="choice">
+                <input id="answer-1" value="1" type="radio" name="answer" required /><label
+                  for="answer-1"
+                  >建立渠道维度</label
+                >
+              </div>
+              <div class="choice">
+                <input id="answer-2" value="2" type="radio" name="answer" required /><label
+                  for="answer-2"
+                  >只记在表格的备注里</label
+                >
+              </div>
+            </fieldset>
+            <button type="submit">检查答案</button>
+            <p id="feedback" class="feedback" role="status"></p>
+          </form>
+          <details>
+            <summary>看提示</summary>
+            <p>同一家店可以同时有两种渠道的数据。看渠道是否需要单独选取。</p>
+          </details>
+        </section>
+      </div>
+      <section id="code-reading" class="panel" aria-labelledby="code-reading-title">
+        <h2 id="code-reading-title" tabindex="-1">代码跟读</h2>
+        <p id="code-reading-intro"></p>
+        <div class="codewalk-layout">
+          <ol class="codewalk-menu" id="codewalk-menu" aria-label="代码跟读步骤"></ol>
+          <section class="codewalk-panel" aria-labelledby="codewalk-title">
+            <h3 id="codewalk-title"></h3>
+            <p id="codewalk-plain" class="plain-step"></p>
+            <dl class="codewalk-io">
+              <div>
+                <dt>手上有什么</dt>
+                <dd id="codewalk-input"></dd>
+              </div>
+              <div>
+                <dt>这一步做什么</dt>
+                <dd id="codewalk-process"></dd>
+              </div>
+              <div>
+                <dt>会看见什么</dt>
+                <dd id="codewalk-output"></dd>
+              </div>
+            </dl>
+            <p id="codewalk-snippet-label" class="control-note" hidden></p>
+            <pre id="codewalk-snippet-box" hidden><code id="codewalk-snippet"></code></pre>
+            <div
+              class="table-scroll"
+              id="codewalk-data-container"
+              role="region"
+              aria-labelledby="codewalk-data-caption"
+              tabindex="0"
+            >
+              <table id="codewalk-data">
+                <caption id="codewalk-data-caption">
+                  本步骤的数据
+                </caption>
+                <thead>
+                  <tr></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p class="callout" id="codewalk-check"></p>
+            <details id="codewalk-excerpt" hidden>
+              <summary>Java 里怎么写</summary>
+              <pre><code></code></pre>
+            </details>
+            <ul class="codewalk-sources" id="codewalk-sources" aria-label="源码位置"></ul>
+          </section>
+        </div>
+      </section>
+      <section class="panel guide" aria-labelledby="guide-title">
+        <h2 id="guide-title">这一课记两件事</h2>
+        <p>
+          “门店”是一种标签，叫维度。“东店”是标签上的一个值，叫成员。集团下面的东店、西店，是最末级的店。
+        </p>
+        <p>
+          财务模型需要一整组标签才知道该查哪个数。计量单位可以是科目的属性。缺记录和明确填了
+          0，要分别看。
+        </p>
+        <p class="reading">
+          <a href="https://www.fincode.com.cn/course/71/task/1207/show">官方课时 11</a> ·
+          <a href="https://www.fincode.com.cn/course/71/task/1208/show">官方课时 12</a>
+        </p>
+      </section>
+    </main>
+    <footer class="shell">
+      <nav class="lesson-nav" aria-label="切换课时">
+        <a href="第一课-一格钱从哪里来.html">← 第 1 课</a><a href="互动课堂.html">查看全部课时</a
+        ><a href="第三课-先搭模型再排表格.html">第 3 课 →</a>
+      </nav>
+      <p>课堂使用虚构数据。<a href="../练习/案例与题目.md">纸笔题目</a></p>
+    </footer>
+  </body>
+</html>

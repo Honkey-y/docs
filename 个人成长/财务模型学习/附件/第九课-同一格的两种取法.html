@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>同一格数字，换一种取法 · 财务模型学习</title>
+    <link rel="stylesheet" href="课程样式.css" />
+    <link rel="stylesheet" href="跟读样式.css" />
+    <script src="源码入口.js" defer></script>
+    <script src="互动练习.js" defer></script>
+    <script src="代码跟读.js" defer></script>
+  </head>
+  <body data-lesson="9">
+    <a class="skip" href="#content">跳到正文</a>
+    <header>
+      <div class="shell masthead">
+        <a class="brand" href="互动课堂.html">财务模型学习</a>
+        <nav class="course-links" aria-label="学习导航">
+          <a href="刷题.html?topic=memory">刷题</a>
+          <a href="#code-reading-title">代码跟读</a>
+          <a href="../规划/学习计划.md">学习计划</a>
+        </nav>
+      </div>
+    </header>
+    <main class="shell">
+      <section class="hero" aria-labelledby="content">
+        <p class="eyebrow">第 9 课 / 共 12 课 · 内存计算和压测</p>
+        <h1 id="content" tabindex="-1">同一格数字，换一种取法</h1>
+        <p class="lede">同一个数字可以每次去库里找，也可以先把一份数据搬到手边，下次直接找。</p>
+      </section>
+      <noscript
+        ><p class="callout">
+          在浏览器中启用 JavaScript 后可操作练习。也可以打开<a href="../练习/案例与题目.md">纸笔题目</a
+          >。
+        </p></noscript
+      >
+      <div class="lesson-workspace">
+        <section class="panel" aria-labelledby="lab-title">
+          <h2 id="lab-title">读同一格，观察数据经过哪里</h2>
+          <p class="first-look">
+            选“内财 · 本地索引”，连续查两次。先看第一次搬数据要做什么，再看第二次能省掉哪一步。
+          </p>
+          <div class="controls">
+            <div class="field">
+              <label for="route">查询路径</label
+              ><select id="route">
+                <option value="ck">财务模型 · ClickHouse 查询</option>
+                <option value="memory">内财 · 本地索引</option>
+                <option value="mapped">内财 · 映射转查财务模型</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="loader">内财本地装载来源</label
+              ><select id="loader">
+                <option value="ck">ClickHouse</option>
+                <option value="mysql">MySQL</option>
+              </select>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="button" id="read">查一次</button
+            ><button type="button" id="write" class="secondary">写入新值</button
+            ><button type="button" id="reset" class="secondary">重置演示</button>
+          </div>
+          <dl class="metrics">
+            <div>
+              <dt>数据库读次数</dt>
+              <dd id="db-reads">0</dd>
+            </div>
+            <div>
+              <dt>索引构建次数</dt>
+              <dd id="index-builds">0</dd>
+            </div>
+            <div>
+              <dt>内存索引命中</dt>
+              <dd id="index-hits">0</dd>
+            </div>
+            <div>
+              <dt>最近读到</dt>
+              <dd id="returned">—</dd>
+            </div>
+          </dl>
+          <p class="callout" id="route-note">初始事实值为 10 盒。本地索引还没有装载。</p>
+          <ol class="trace" id="memory-trace" aria-label="最近操作"></ol>
+          <p id="lab-announcement" class="visually-hidden" role="status"></p>
+        </section>
+        <section class="panel exercise-card" aria-labelledby="exercise-title">
+          <h2 id="exercise-title">随堂练习</h2>
+          <p id="prompt">内财本地查询已加载同一份事实，再查一次，候选数据通常从哪里取？</p>
+          <form id="exercise" aria-describedby="prompt" autocomplete="off">
+            <fieldset>
+              <legend>选一个答案</legend>
+              <div class="choice">
+                <input id="answer-0" value="0" type="radio" name="answer" required /><label
+                  for="answer-0"
+                  >进程内索引</label
+                >
+              </div>
+              <div class="choice">
+                <input id="answer-1" value="1" type="radio" name="answer" required /><label
+                  for="answer-1"
+                  >重新构建索引后再从库读取</label
+                >
+              </div>
+              <div class="choice">
+                <input id="answer-2" value="2" type="radio" name="answer" required /><label
+                  for="answer-2"
+                  >表格的单元格样式</label
+                >
+              </div>
+            </fieldset>
+            <button type="submit">检查答案</button>
+            <p id="feedback" class="feedback" role="status"></p>
+          </form>
+          <details>
+            <summary>看提示</summary>
+            <p>热读表示这份事实索引已在本进程里。</p>
+          </details>
+        </section>
+      </div>
+      <section id="code-reading" class="panel" aria-labelledby="code-reading-title">
+        <h2 id="code-reading-title" tabindex="-1">代码跟读</h2>
+        <p id="code-reading-intro"></p>
+        <div class="codewalk-layout">
+          <ol class="codewalk-menu" id="codewalk-menu" aria-label="代码跟读步骤"></ol>
+          <section class="codewalk-panel" aria-labelledby="codewalk-title">
+            <h3 id="codewalk-title"></h3>
+            <p id="codewalk-plain" class="plain-step"></p>
+            <dl class="codewalk-io">
+              <div>
+                <dt>手上有什么</dt>
+                <dd id="codewalk-input"></dd>
+              </div>
+              <div>
+                <dt>这一步做什么</dt>
+                <dd id="codewalk-process"></dd>
+              </div>
+              <div>
+                <dt>会看见什么</dt>
+                <dd id="codewalk-output"></dd>
+              </div>
+            </dl>
+            <p id="codewalk-snippet-label" class="control-note" hidden></p>
+            <pre id="codewalk-snippet-box" hidden><code id="codewalk-snippet"></code></pre>
+            <div
+              class="table-scroll"
+              id="codewalk-data-container"
+              role="region"
+              aria-labelledby="codewalk-data-caption"
+              tabindex="0"
+            >
+              <table id="codewalk-data">
+                <caption id="codewalk-data-caption">
+                  本步骤的数据
+                </caption>
+                <thead>
+                  <tr></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p class="callout" id="codewalk-check"></p>
+            <details id="codewalk-excerpt" hidden>
+              <summary>Java 里怎么写</summary>
+              <pre><code></code></pre>
+            </details>
+            <ul class="codewalk-sources" id="codewalk-sources" aria-label="源码位置"></ul>
+          </section>
+        </div>
+      </section>
+      <section class="panel guide" aria-labelledby="guide-title">
+        <h2 id="guide-title">这一课记两件事</h2>
+        <p>第一次搬数据叫冷读。数据已经在内存里，再查一次叫热读。数字仍有保存它的地方。</p>
+        <p>内财也可能把查数交给另一个财务模型。先对照上方的“映射转查”，再看代码里判断映射的那一行。</p>
+        <p class="reading"><a href="../源码导读.md">源码导读</a></p>
+      </section>
+    </main>
+    <footer class="shell">
+      <nav class="lesson-nav" aria-label="切换课时">
+        <a href="第八课-集团内部交易抵销.html">← 第 8 课</a><a href="互动课堂.html">查看全部课时</a
+        ><a href="第十课-比较压测场景.html">第 10 课 →</a>
+      </nav>
+      <p>课堂使用虚构数据。<a href="../练习/案例与题目.md">纸笔题目</a></p>
+    </footer>
+  </body>
+</html>

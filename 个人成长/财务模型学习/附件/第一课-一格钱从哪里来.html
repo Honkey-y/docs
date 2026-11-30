@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>一格钱从哪里来 · 财务模型学习</title>
+    <link rel="stylesheet" href="课程样式.css" />
+    <link rel="stylesheet" href="跟读样式.css" />
+    <script src="源码入口.js" defer></script>
+    <script src="互动练习.js" defer></script>
+    <script src="代码跟读.js" defer></script>
+  </head>
+  <body data-lesson="1">
+    <a class="skip" href="#content">跳到正文</a>
+    <header>
+      <div class="shell masthead">
+        <a class="brand" href="互动课堂.html">财务模型学习</a>
+        <nav class="course-links" aria-label="学习导航">
+          <a href="刷题.html?topic=finance">刷题</a>
+          <a href="#code-reading-title">代码跟读</a>
+          <a href="../规划/学习计划.md">学习计划</a>
+        </nav>
+      </div>
+    </header>
+    <main class="shell">
+      <section class="hero" aria-labelledby="content">
+        <p class="eyebrow">第 1 课 / 共 12 课 · 认识数字和格子</p>
+        <h1 id="content" tabindex="-1">一格钱从哪里来</h1>
+        <p class="lede">一盒饼干卖多少钱？做出来花了多少钱？把这两个数分开记，再看什么时候收到钱。</p>
+      </section>
+      <noscript
+        ><p class="callout">
+          在浏览器中启用 JavaScript 后可操作练习。也可以打开<a href="../练习/案例与题目.md">纸笔题目</a
+          >。
+        </p></noscript
+      >
+      <div class="lesson-workspace">
+        <section class="panel" aria-labelledby="lab-title">
+          <h2 id="lab-title">试算一笔饼干账</h2>
+          <p class="first-look">卖掉饼干，要记三件事。卖了几盒，每盒卖多少钱，每盒花了多少钱。</p>
+          <div class="controls">
+            <div class="field">
+              <div class="field-caption">
+                <label for="quantity">销量（盒）</label><span id="quantity-value">3</span>
+              </div>
+              <input id="quantity" type="range" min="0" max="20" value="3" />
+            </div>
+            <div class="field">
+              <div class="field-caption">
+                <label for="price">售价（元/盒）</label><span id="price-value">4</span>
+              </div>
+              <input id="price" type="range" min="0" max="20" value="4" />
+            </div>
+            <div class="field">
+              <div class="field-caption">
+                <label for="unit-cost">单位成本（元/盒）</label><span id="unit-cost-value">2</span>
+              </div>
+              <input id="unit-cost" type="range" min="0" max="20" value="2" />
+            </div>
+            <div class="field">
+              <label for="collect">收款时间</label
+              ><select id="collect">
+                <option value="now">1 月</option>
+                <option value="later">2 月</option>
+              </select>
+            </div>
+          </div>
+          <dl class="metrics">
+            <div>
+              <dt>1 月收入</dt>
+              <dd id="revenue">12 元</dd>
+            </div>
+            <div>
+              <dt>1 月成本</dt>
+              <dd id="cost">6 元</dd>
+            </div>
+            <div>
+              <dt>1 月毛利</dt>
+              <dd id="gross-profit">6 元</dd>
+            </div>
+            <div>
+              <dt>毛利率</dt>
+              <dd id="gross-margin">50%</dd>
+            </div>
+          </dl>
+          <div class="table-scroll" tabindex="0" role="region" aria-labelledby="statements-caption">
+            <table id="statements">
+              <caption id="statements-caption">
+                同一笔 1 月销售，三张表怎么看
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">报表</th>
+                  <th scope="col">1 月</th>
+                  <th scope="col">2 月</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">利润表</th>
+                  <td>收入 12 元，毛利 6 元</td>
+                  <td>无这笔销售收入</td>
+                </tr>
+                <tr>
+                  <th scope="row">资产负债表</th>
+                  <td>月末应收 0 元</td>
+                  <td>月末应收 0 元</td>
+                </tr>
+                <tr>
+                  <th scope="row">现金流量表</th>
+                  <td>收款 12 元</td>
+                  <td>收款 0 元</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="callout" id="math-note">3 盒 × 4 元/盒 = 12 元收入。</p>
+          <p id="lab-announcement" class="visually-hidden" role="status"></p>
+        </section>
+        <section class="panel exercise-card" aria-labelledby="exercise-title">
+          <h2 id="exercise-title">随堂练习</h2>
+          <p id="prompt">
+            1 月确认了一笔 90 元销售，2 月才全额收款。忽略税费，1 月末对应的应收账款是多少？
+          </p>
+          <form id="exercise" aria-describedby="prompt" autocomplete="off">
+            <div class="field">
+              <label for="answer">金额（元）</label
+              ><input type="number" id="answer" value="" min="0" max="10000" step="any" required />
+            </div>
+            <button type="submit">检查答案</button>
+            <p id="feedback" class="feedback" role="status"></p>
+          </form>
+          <details>
+            <summary>看提示</summary>
+            <p>先确定这笔销售何时确认，再看 1 月末还剩多少没收。</p>
+          </details>
+        </section>
+      </div>
+      <section id="code-reading" class="panel" aria-labelledby="code-reading-title">
+        <h2 id="code-reading-title" tabindex="-1">代码跟读</h2>
+        <p id="code-reading-intro"></p>
+        <div class="codewalk-layout">
+          <ol class="codewalk-menu" id="codewalk-menu" aria-label="代码跟读步骤"></ol>
+          <section class="codewalk-panel" aria-labelledby="codewalk-title">
+            <h3 id="codewalk-title"></h3>
+            <p id="codewalk-plain" class="plain-step"></p>
+            <dl class="codewalk-io">
+              <div>
+                <dt>手上有什么</dt>
+                <dd id="codewalk-input"></dd>
+              </div>
+              <div>
+                <dt>这一步做什么</dt>
+                <dd id="codewalk-process"></dd>
+              </div>
+              <div>
+                <dt>会看见什么</dt>
+                <dd id="codewalk-output"></dd>
+              </div>
+            </dl>
+            <p id="codewalk-snippet-label" class="control-note" hidden></p>
+            <pre id="codewalk-snippet-box" hidden><code id="codewalk-snippet"></code></pre>
+            <div
+              class="table-scroll"
+              id="codewalk-data-container"
+              role="region"
+              aria-labelledby="codewalk-data-caption"
+              tabindex="0"
+            >
+              <table id="codewalk-data">
+                <caption id="codewalk-data-caption">
+                  本步骤的数据
+                </caption>
+                <thead>
+                  <tr></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p class="callout" id="codewalk-check"></p>
+            <details id="codewalk-excerpt" hidden>
+              <summary>Java 里怎么写</summary>
+              <pre><code></code></pre>
+            </details>
+            <ul class="codewalk-sources" id="codewalk-sources" aria-label="源码位置"></ul>
+          </section>
+        </div>
+      </section>
+      <section class="panel guide" aria-labelledby="guide-title">
+        <h2 id="guide-title">这一课记两件事</h2>
+        <p>用卖出的盒数乘售价，得到收入。用盒数乘每盒花的钱，得到成本。收入减成本，剩下的是毛利。</p>
+        <p>
+          如果客人下个月才付钱，卖出的这个月也要记收入。还有多少钱没收，叫应收账款。现金流只记已经收到的钱。
+        </p>
+        <p class="reading">
+          <a href="https://www.fincode.com.cn/course/71/task/1205/show">官方课时 9</a>
+        </p>
+      </section>
+    </main>
+    <footer class="shell">
+      <nav class="lesson-nav" aria-label="切换课时">
+        <a href="互动课堂.html">← 课程目录</a><a href="互动课堂.html">查看全部课时</a
+        ><a href="第二课-给数字写地址.html">第 2 课 →</a>
+      </nav>
+      <p>课堂使用虚构数据。<a href="../练习/案例与题目.md">纸笔题目</a></p>
+    </footer>
+  </body>
+</html>

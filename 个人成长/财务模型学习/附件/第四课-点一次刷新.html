@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>点一次刷新，跟着数字走 · 财务模型学习</title>
+    <link rel="stylesheet" href="课程样式.css" />
+    <link rel="stylesheet" href="跟读样式.css" />
+    <script src="源码入口.js" defer></script>
+    <script src="第四课查数.js" defer></script>
+    <script src="互动练习.js" defer></script>
+    <script src="代码跟读.js" defer></script>
+  </head>
+  <body data-lesson="4">
+    <a class="skip" href="#content">跳到正文</a>
+    <header>
+      <div class="shell masthead">
+        <a class="brand" href="互动课堂.html">财务模型学习</a>
+        <nav class="course-links" aria-label="学习导航">
+          <a href="刷题.html?topic=query">刷题</a>
+          <a href="#code-reading-title">代码跟读</a>
+          <a href="../规划/学习计划.md">学习计划</a>
+        </nav>
+      </div>
+    </header>
+    <main class="shell">
+      <section class="hero" aria-labelledby="content">
+        <p class="eyebrow">第 4 课 / 共 12 课 · 建表与取数</p>
+        <h1 id="content" tabindex="-1">点一次刷新，跟着数字走</h1>
+        <p class="lede">点一次刷新，像把一张找数的纸条递出去。跟着纸条走，直到数字回到原来的格子。</p>
+      </section>
+      <noscript
+        ><p class="callout">
+          在浏览器中启用 JavaScript 后可操作练习。也可以打开<a href="../练习/案例与题目.md">纸笔题目</a
+          >。
+        </p></noscript
+      >
+      <div class="lesson-workspace">
+        <section class="panel" aria-labelledby="lab-title">
+          <h2 id="lab-title">走一遍动态区域查询</h2>
+          <p class="first-look">
+            选一个步骤，看看这一步拿到了什么。先看表里的门店和数字，再往下看 Java。
+          </p>
+          <div class="controls triple">
+            <div class="field">
+              <label for="runtime">运行形态</label
+              ><select id="runtime">
+                <option value="http">独立服务 · HTTP</option>
+                <option value="local">统一运行 · 本地调用</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="request">查询范围</label
+              ><select id="request">
+                <option value="shop">东店零售</option>
+                <option value="group">集团零售</option>
+                <option value="all">集团全部渠道</option>
+                <option value="empty">巧克力饼干 P02</option>
+                <option value="zero">西店 2 月批发 · 零值</option>
+                <option value="bad">区域配置无效</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="visible-entity">组织权限（课堂模拟）</label>
+              <select id="visible-entity">
+                <option value="all">可看东西两店</option>
+                <option value="east">只可看东店</option>
+              </select>
+            </div>
+          </div>
+          <div class="district-layout">
+            <div class="district-navigation">
+              <ol class="district-menu" id="query-flow" aria-label="查数步骤">
+                <li><button type="button">1. 区域请求</button></li>
+                <li><button type="button">2. 调用路径</button></li>
+                <li><button type="button">3. 维度成员</button></li>
+                <li><button type="button">4. 事实表</button></li>
+                <li><button type="button">5. SQL 组装</button></li>
+                <li><button type="button">6. 数据库结果</button></li>
+                <li><button type="button">7. 表格回填</button></li>
+              </ol>
+              <div class="actions">
+                <button type="button" id="previous-step" class="secondary">看上一步</button>
+                <button type="button" id="next-step">看下一步</button>
+              </div>
+            </div>
+            <section class="district-panel" aria-labelledby="district-stage-title">
+              <h3 id="district-stage-title">生成区域请求</h3>
+              <p class="callout" id="step-note"></p>
+              <div class="district-stage" data-district-panel>
+                <p>
+                  把格子上的标签写成一张小纸条。下面是一份用 JSON
+                  写的教学请求。打开源码，可以看到真正的区域请求类型。
+                </p>
+                <pre><code id="district-request"></code></pre>
+                <p>
+                  实际入口收到 <code>QueryDistrictParamDTO</code> 列表。类型是 1 时，接着读其中的
+                  <code>queryDynamicDTO</code>。
+                </p>
+              </div>
+              <div class="district-stage" data-district-panel hidden>
+                <p>
+                  谁收这张纸条？把两个服务分开时，表格通过 HTTP
+                  送过去。同一个进程里的服务可以直接接过来。
+                </p>
+                <pre><code id="district-route"></code></pre>
+              </div>
+              <div class="district-stage" data-district-panel hidden>
+                <p id="district-members-note"></p>
+                <div id="district-members">
+                  <div
+                    class="table-scroll"
+                    id="district-dimensions-container"
+                    role="region"
+                    aria-labelledby="district-dimensions-caption"
+                    tabindex="0"
+                  >
+                    <table id="district-dimensions">
+                      <caption id="district-dimensions-caption">
+                        选择的成员如何变成事实表筛选条件
+                      </caption>
+                      <thead>
+                        <tr></tr>
+                      </thead>
+                      <tbody></tbody>
+                    </table>
+                  </div>
+                </div>
+                <p>
+                  这些标签决定去找哪些行。右栏的列名是课堂用的。真正要用哪个数据列，可以到模型配置里找。
+                </p>
+              </div>
+              <div class="district-stage" data-district-panel hidden>
+                <p id="district-fact-summary"></p>
+                <p>
+                  这是小店原来记的账。这里每行都是 2026 年预算 V1 的收入。金额用卖出的盒数乘单价算出。
+                </p>
+                <p class="district-legend">绿色的行可以加。其他行右边写着哪个标签对不上。</p>
+                <div
+                  class="table-scroll"
+                  id="district-facts-container"
+                  role="region"
+                  aria-labelledby="district-facts-caption"
+                  tabindex="0"
+                >
+                  <table id="district-facts">
+                    <caption id="district-facts-caption">
+                      收入事实表 lesson_fact · 全部原始行
+                    </caption>
+                    <thead>
+                      <tr></tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="district-stage" data-district-panel hidden>
+                <p>一块一块点。先决定要什么，再去找哪张表、挑哪几行、怎么算。</p>
+                <div class="actions" id="build-sql" role="group" aria-label="展示 SQL 组装进度">
+                  <button type="button" class="secondary">SELECT</button>
+                  <button type="button" class="secondary">FROM</button>
+                  <button type="button" class="secondary">WHERE</button>
+                  <button type="button" class="secondary">GROUP BY</button>
+                </div>
+                <p id="district-sql-note"></p>
+                <pre><code id="district-sql"></code></pre>
+                <p>
+                  想看项目里怎么拼，可以从下面的 Java 方法往下读。以 ClickHouse 的一种取数方式为例，<code
+                    >getMainSql</code
+                  >
+                  先把列名和找数条件放进列表，<code>buildSqlWithWhereItems</code>
+                  再把列表拼成 SQL。其他汇总规则由模型决定。
+                </p>
+              </div>
+              <div class="district-stage" data-district-panel hidden>
+                <p id="district-sum"></p>
+                <div
+                  class="table-scroll"
+                  id="district-db-result-container"
+                  role="region"
+                  aria-labelledby="district-db-result-caption"
+                  tabindex="0"
+                >
+                  <table id="district-db-result">
+                    <caption id="district-db-result-caption">
+                      教学 SQL 的分组结果
+                    </caption>
+                    <thead>
+                      <tr></tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="district-stage" data-district-panel hidden>
+                <p id="district-grid-note"></p>
+                <div
+                  class="table-scroll"
+                  id="district-grid-container"
+                  role="region"
+                  aria-labelledby="district-grid-caption"
+                  tabindex="0"
+                >
+                  <table id="district-grid">
+                    <caption id="district-grid-caption">
+                      工作簿显示
+                    </caption>
+                    <thead>
+                      <tr></tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+              <details id="district-excerpt" open hidden>
+                <summary>Java 里怎么写</summary>
+                <pre><code></code></pre>
+              </details>
+              <ul id="district-links" class="codewalk-sources" aria-label="当前步骤对应源码"></ul>
+            </section>
+          </div>
+          <p id="lab-announcement" class="visually-hidden" role="status"></p>
+        </section>
+        <section class="panel exercise-card" aria-labelledby="exercise-title">
+          <h2 id="exercise-title">随堂练习</h2>
+          <p id="prompt">查集团 1 月零售收入时，维度服务在这个例子里提供什么？</p>
+          <form id="exercise" aria-describedby="prompt" autocomplete="off">
+            <fieldset>
+              <legend>选一个答案</legend>
+              <div class="choice">
+                <input id="answer-0" value="0" type="radio" name="answer" required /><label
+                  for="answer-0"
+                  >两家店的收入金额</label
+                >
+              </div>
+              <div class="choice">
+                <input id="answer-1" value="1" type="radio" name="answer" required /><label
+                  for="answer-1"
+                  >集团下纳入查询的门店成员</label
+                >
+              </div>
+              <div class="choice">
+                <input id="answer-2" value="2" type="radio" name="answer" required /><label
+                  for="answer-2"
+                  >工作簿的着色样式</label
+                >
+              </div>
+            </fieldset>
+            <button type="submit">检查答案</button>
+            <p id="feedback" class="feedback" role="status"></p>
+          </form>
+          <details>
+            <summary>看提示</summary>
+            <p>维度服务知道有哪些成员以及成员间的关系。</p>
+          </details>
+        </section>
+      </div>
+      <section id="code-reading" class="panel" aria-labelledby="code-reading-title">
+        <h2 id="code-reading-title" tabindex="-1">代码跟读</h2>
+        <p id="code-reading-intro"></p>
+        <div class="codewalk-layout">
+          <ol class="codewalk-menu" id="codewalk-menu" aria-label="代码跟读步骤"></ol>
+          <section class="codewalk-panel" aria-labelledby="codewalk-title">
+            <h3 id="codewalk-title"></h3>
+            <p id="codewalk-plain" class="plain-step"></p>
+            <dl class="codewalk-io">
+              <div>
+                <dt>手上有什么</dt>
+                <dd id="codewalk-input"></dd>
+              </div>
+              <div>
+                <dt>这一步做什么</dt>
+                <dd id="codewalk-process"></dd>
+              </div>
+              <div>
+                <dt>会看见什么</dt>
+                <dd id="codewalk-output"></dd>
+              </div>
+            </dl>
+            <p id="codewalk-snippet-label" class="control-note" hidden></p>
+            <pre id="codewalk-snippet-box" hidden><code id="codewalk-snippet"></code></pre>
+            <div
+              class="table-scroll"
+              id="codewalk-data-container"
+              role="region"
+              aria-labelledby="codewalk-data-caption"
+              tabindex="0"
+            >
+              <table id="codewalk-data">
+                <caption id="codewalk-data-caption">
+                  本步骤的数据
+                </caption>
+                <thead>
+                  <tr></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p class="callout" id="codewalk-check"></p>
+            <details id="codewalk-excerpt" hidden>
+              <summary>Java 里怎么写</summary>
+              <pre><code></code></pre>
+            </details>
+            <ul class="codewalk-sources" id="codewalk-sources" aria-label="源码位置"></ul>
+          </section>
+        </div>
+      </section>
+      <section class="panel guide" aria-labelledby="guide-title">
+        <h2 id="guide-title">这一课记两件事</h2>
+        <p>查数先写清楚查哪一家、哪一个月、哪个指标。准备好店名单后，才去小账里找金额。</p>
+        <p>
+          财务软件里，地址里的每一种标签叫维度。用来告诉数据库“去哪里找、挑哪些行、怎么加”的话，叫 SQL。
+        </p>
+        <p class="reading">
+          <a href="../源码导读.md">源码导读</a> ·
+          <a href="https://www.fincode.com.cn/course/71/task/1210/show">官方课时 14</a>
+        </p>
+      </section>
+    </main>
+    <footer class="shell">
+      <nav class="lesson-nav" aria-label="切换课时">
+        <a href="第三课-先搭模型再排表格.html">← 第 3 课</a><a href="互动课堂.html">查看全部课时</a
+        ><a href="第五课-改一次数字.html">第 5 课 →</a>
+      </nav>
+      <p>课堂使用虚构数据。<a href="../练习/案例与题目.md">纸笔题目</a></p>
+    </footer>
+  </body>
+</html>

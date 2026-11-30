@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>先搭模型，再排表格 · 财务模型学习</title>
+    <link rel="stylesheet" href="课程样式.css" />
+    <link rel="stylesheet" href="跟读样式.css" />
+    <script src="源码入口.js" defer></script>
+    <script src="互动练习.js" defer></script>
+    <script src="代码跟读.js" defer></script>
+  </head>
+  <body data-lesson="3">
+    <a class="skip" href="#content">跳到正文</a>
+    <header>
+      <div class="shell masthead">
+        <a class="brand" href="互动课堂.html">财务模型学习</a>
+        <nav class="course-links" aria-label="学习导航">
+          <a href="刷题.html?topic=finance">刷题</a>
+          <a href="#code-reading-title">代码跟读</a>
+          <a href="../规划/学习计划.md">学习计划</a>
+        </nav>
+      </div>
+    </header>
+    <main class="shell">
+      <section class="hero" aria-labelledby="content">
+        <p class="eyebrow">第 3 课 / 共 12 课 · 建表与取数</p>
+        <h1 id="content" tabindex="-1">先搭模型，再排表格</h1>
+        <p class="lede">
+          小店每个月记一张小纸条。把两张纸条上的销量抄到一条横线上，就成了报表上的一行。
+        </p>
+      </section>
+      <noscript
+        ><p class="callout">
+          在浏览器中启用 JavaScript 后可操作练习。也可以打开<a href="../练习/案例与题目.md">纸笔题目</a
+          >。
+        </p></noscript
+      >
+      <div class="lesson-workspace">
+        <section class="panel" aria-labelledby="lab-title">
+          <h2 id="lab-title">搭一张预算表</h2>
+          <p class="first-look">
+            先选东店和零售。选“预算填报样表”，看 1 月、2
+            月两个销量格。代码跟读里能看到这两个格背后的两条记录。
+          </p>
+          <div class="controls">
+            <div class="field">
+              <label for="layout">表格用途</label
+              ><select id="layout">
+                <option value="analysis">预算分析表</option>
+                <option value="entry">预算填报样表</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="axes">行和列</label
+              ><select id="axes">
+                <option value="metric">科目在行，月份在列</option>
+                <option value="period">月份在行，科目在列</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="entity">组织</label
+              ><select id="entity">
+                <option value="TotalEntity">集团</option>
+                <option value="E01">东店</option>
+                <option value="E02">西店</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="channel">渠道</label
+              ><select id="channel">
+                <option value="TotalChannel">全部渠道</option>
+                <option value="Retail">零售</option>
+                <option value="Wholesale">批发</option>
+                <option value="NoChannel">不区分渠道</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="product">产品</label
+              ><select id="product">
+                <option value="P01">原味饼干 P01</option>
+                <option value="P02">巧克力饼干 P02</option>
+              </select>
+            </div>
+          </div>
+          <p class="control-note">固定背景为 2026 年、预算场景、编制版 V1。</p>
+          <div class="table-scroll" tabindex="0" role="region" aria-labelledby="budget-grid-caption">
+            <table id="budget-grid">
+              <caption id="budget-grid-caption">
+                预算网格
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">科目</th>
+                  <th scope="col">1 月</th>
+                  <th scope="col">2 月</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">收入（元）</th>
+                  <td>228</td>
+                  <td>250</td>
+                </tr>
+                <tr>
+                  <th scope="row">成本（元）</th>
+                  <td>138</td>
+                  <td>151</td>
+                </tr>
+                <tr>
+                  <th scope="row">毛利（元）</th>
+                  <td>90</td>
+                  <td>99</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="callout" id="layout-note">分析表显示计算后的数值。</p>
+          <details>
+            <summary>看一条事实记录</summary>
+            <p>一行只记录一个科目的值。完整坐标由导入或填报的成员编码组成。</p>
+            <div class="table-scroll" tabindex="0" role="region" aria-labelledby="fact-caption">
+              <table id="fact">
+                <caption id="fact-caption">
+                  一条销量事实
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">财年</th>
+                    <th scope="col">期间</th>
+                    <th scope="col">场景</th>
+                    <th scope="col">版本</th>
+                    <th scope="col">组织</th>
+                    <th scope="col">产品</th>
+                    <th scope="col">渠道</th>
+                    <th scope="col">科目</th>
+                    <th scope="col">值</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">2026</th>
+                    <td>M01</td>
+                    <td>Budget</td>
+                    <td>V1</td>
+                    <td>E01</td>
+                    <td>P01</td>
+                    <td>Retail</td>
+                    <td>Qty</td>
+                    <td>10 盒</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </details>
+          <p id="lab-announcement" class="visually-hidden" role="status"></p>
+        </section>
+        <section class="panel exercise-card" aria-labelledby="exercise-title">
+          <h2 id="exercise-title">随堂练习</h2>
+          <p id="prompt">集团 1 月全部渠道收入 228 元，卖了 24 盒。平均售价是多少？</p>
+          <form id="exercise" aria-describedby="prompt" autocomplete="off">
+            <div class="field">
+              <label for="answer">平均售价（元/盒）</label
+              ><input type="number" id="answer" value="" min="0" max="10000" step="any" required />
+            </div>
+            <button type="submit">检查答案</button>
+            <p id="feedback" class="feedback" role="status"></p>
+          </form>
+          <details>
+            <summary>看提示</summary>
+            <p>将总收入除以总销量。</p>
+          </details>
+        </section>
+      </div>
+      <section id="code-reading" class="panel" aria-labelledby="code-reading-title">
+        <h2 id="code-reading-title" tabindex="-1">代码跟读</h2>
+        <p id="code-reading-intro"></p>
+        <div class="codewalk-layout">
+          <ol class="codewalk-menu" id="codewalk-menu" aria-label="代码跟读步骤"></ol>
+          <section class="codewalk-panel" aria-labelledby="codewalk-title">
+            <h3 id="codewalk-title"></h3>
+            <p id="codewalk-plain" class="plain-step"></p>
+            <dl class="codewalk-io">
+              <div>
+                <dt>手上有什么</dt>
+                <dd id="codewalk-input"></dd>
+              </div>
+              <div>
+                <dt>这一步做什么</dt>
+                <dd id="codewalk-process"></dd>
+              </div>
+              <div>
+                <dt>会看见什么</dt>
+                <dd id="codewalk-output"></dd>
+              </div>
+            </dl>
+            <p id="codewalk-snippet-label" class="control-note" hidden></p>
+            <pre id="codewalk-snippet-box" hidden><code id="codewalk-snippet"></code></pre>
+            <div
+              class="table-scroll"
+              id="codewalk-data-container"
+              role="region"
+              aria-labelledby="codewalk-data-caption"
+              tabindex="0"
+            >
+              <table id="codewalk-data">
+                <caption id="codewalk-data-caption">
+                  本步骤的数据
+                </caption>
+                <thead>
+                  <tr></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p class="callout" id="codewalk-check"></p>
+            <details id="codewalk-excerpt" hidden>
+              <summary>Java 里怎么写</summary>
+              <pre><code></code></pre>
+            </details>
+            <ul class="codewalk-sources" id="codewalk-sources" aria-label="源码位置"></ul>
+          </section>
+        </div>
+      </section>
+      <section class="panel guide" aria-labelledby="guide-title">
+        <h2 id="guide-title">这一课记两件事</h2>
+        <p>这节课按一个月份、一个科目记一条事实。1 月的 10 盒是一条，2 月的 12 盒又是一条。</p>
+        <p>报表把 10 和 12 横着放到“销量”旁边。改行列只会换展示的位置。同一份数据仍然能读回两个格子。</p>
+        <p class="reading">
+          <a href="https://www.fincode.com.cn/course/71/task/1206/show">官方课时 10</a> ·
+          <a href="https://www.fincode.com.cn/course/71/task/1209/show">官方课时 13</a> ·
+          <a href="https://www.fincode.com.cn/course/71/task/1210/show">官方课时 14</a>
+        </p>
+      </section>
+    </main>
+    <footer class="shell">
+      <nav class="lesson-nav" aria-label="切换课时">
+        <a href="第二课-给数字写地址.html">← 第 2 课</a><a href="互动课堂.html">查看全部课时</a
+        ><a href="第四课-点一次刷新.html">第 4 课 →</a>
+      </nav>
+      <p>课堂使用虚构数据。<a href="../练习/案例与题目.md">纸笔题目</a></p>
+    </footer>
+  </body>
+</html>

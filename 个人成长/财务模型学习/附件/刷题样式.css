@@ -1,0 +1,133 @@
+.quiz-hero {
+  padding-block: clamp(1.1rem, 3vw, 2rem);
+}
+
+.quiz-workspace {
+  display: grid;
+  grid-template-columns: minmax(13rem, 1fr) minmax(0, 3fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.quiz-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: .91rem;
+}
+
+.quiz-meta p {
+  margin: 0;
+}
+
+.quiz-card {
+  overflow-wrap: anywhere;
+}
+
+.quiz-card h2 {
+  line-height: 1.55;
+}
+
+.quiz-options {
+  display: grid;
+  gap: .58rem;
+}
+
+.quiz-options button {
+  background: var(--card);
+  color: var(--ink);
+  text-align: start;
+  font-weight: 550;
+  border-color: var(--line);
+}
+
+.quiz-options button:hover:not(:disabled) {
+  background: var(--soft);
+  border-color: var(--green);
+}
+
+.quiz-options button:disabled {
+  opacity: 1;
+}
+
+.quiz-options [data-mark="correct"] {
+  background: var(--soft);
+  border-color: var(--green);
+}
+
+.quiz-options [data-mark="wrong"] {
+  background: #f8ece4;
+  border-color: var(--error);
+  color: var(--error);
+}
+
+.quiz-solution {
+  background: var(--soft);
+  border-inline-start: .25rem solid var(--green);
+  border-radius: .45rem;
+  padding: .85rem 1rem;
+}
+
+.quiz-solution[data-result="review"] {
+  background: #fbf2dc;
+  border-inline-start-color: #b77d38;
+}
+
+.quiz-solution h3,
+.quiz-solution h4 {
+  margin: 0 0 .45rem;
+}
+
+.quiz-solution #sources {
+  margin-block-start: .75rem;
+}
+
+.quiz-solution ul {
+  margin: 0;
+  padding-inline-start: 1.35rem;
+}
+
+.quiz-solution li + li {
+  margin-block-start: .45rem;
+}
+
+.quiz-progress progress {
+  display: block;
+  width: 100%;
+  block-size: .8rem;
+  accent-color: var(--green);
+  margin-block: .45rem;
+}
+
+.quiz-actions {
+  border-top: 1px solid var(--line);
+  padding-block-start: 1rem;
+}
+
+.quiz-card [hidden] {
+  display: none;
+}
+
+@media (max-width: 48rem) {
+  .quiz-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .quiz-settings {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .65rem 1rem;
+  }
+
+  .quiz-settings > * {
+    margin: 0;
+  }
+
+  .quiz-settings h2,
+  .quiz-progress,
+  #storage-note {
+    grid-column: 1 / -1;
+  }
+}

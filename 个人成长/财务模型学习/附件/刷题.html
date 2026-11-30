@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>财务模型刷题 · 财务模型学习</title>
+  <link rel="stylesheet" href="课程样式.css">
+  <link rel="stylesheet" href="刷题样式.css">
+  <script defer src="源码入口.js"></script>
+  <script defer src="刷题题库.js"></script>
+  <script defer src="刷题.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">跳到正文</a>
+  <header>
+    <div class="shell masthead">
+      <a class="brand" href="互动课堂.html">财务模型学习</a>
+      <nav class="course-links" aria-label="学习导航">
+        <a href="互动课堂.html">互动课堂</a>
+        <a href="../源码导读.md">源码导读</a>
+      </nav>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="hero quiz-hero" aria-labelledby="content">
+      <h1 id="content" tabindex="-1">财务模型刷题</h1>
+      <p class="lede">按专题练业务口径、查数接口和排障。先作答，再看解析和源码位置。</p>
+    </section>
+
+    <noscript><p class="callout">在浏览器中启用 JavaScript 后可以刷题。也可以打开<a href="../练习/案例与题目.md">纸笔题目</a>。</p></noscript>
+    <div class="quiz-workspace">
+      <aside class="panel quiz-settings" aria-labelledby="settings-title">
+        <h2 id="settings-title">选择练习范围</h2>
+        <div class="field">
+          <label for="topic">专题</label>
+          <select id="topic">
+            <option value="all">全部专题</option>
+            <option value="finance">财务口径与建模</option>
+            <option value="query">查数接口与调用链</option>
+            <option value="dimension">维度与数据源</option>
+            <option value="write">保存与计算</option>
+            <option value="memory">内财与合并</option>
+            <option value="diagnosis">压测、缓存与排障</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="mode">练习模式</label>
+          <select id="mode">
+            <option value="unmastered">未掌握</option>
+            <option value="review">错题复刷</option>
+            <option value="all">全部题目</option>
+          </select>
+        </div>
+        <div class="quiz-progress">
+          <label for="progress">当前专题掌握进度</label>
+          <progress id="progress" value="0" max="1"></progress>
+          <p id="progress-summary" class="control-note"></p>
+        </div>
+        <p id="storage-note" class="control-note">进度保存在当前浏览器。</p>
+      </aside>
+
+      <section class="panel quiz-card" aria-labelledby="question">
+        <div class="quiz-meta">
+          <p id="question-topic"></p>
+          <p id="question-position"></p>
+        </div>
+        <h2 id="question" tabindex="-1">载入题目</h2>
+        <pre id="snippet-box" hidden><code id="snippet"></code></pre>
+        <div id="choices" class="quiz-options" aria-labelledby="question" role="group" hidden></div>
+        <div id="written" class="field" hidden>
+          <label for="draft">写下判断依据</label>
+          <textarea id="draft" rows="4"></textarea>
+          <div class="actions"><button type="button" id="reveal">查看参考解</button></div>
+        </div>
+
+        <section id="solution" class="quiz-solution" aria-labelledby="result" hidden>
+          <h3 id="result" tabindex="-1"></h3>
+          <p id="explanation"></p>
+          <div id="sources" hidden>
+            <h4>源码位置</h4>
+            <ul id="source-list"></ul>
+          </div>
+        </section>
+
+        <div id="question-actions" class="actions quiz-actions">
+          <button type="button" class="secondary" id="unsure">不确定</button>
+          <button type="button" class="secondary" id="skip-question">跳过此题</button>
+          <button type="button" class="secondary" id="needs-review" hidden>加入错题</button>
+          <button type="button" id="mastered" hidden>标为掌握</button>
+          <button type="button" id="next-question" hidden>下一题</button>
+          <button type="button" id="more-questions" hidden>查看全部题目</button>
+        </div>
+        <p id="quiz-announcement" role="status" class="visually-hidden"></p>
+      </section>
+    </div>
+  </main>
+  <footer class="shell">
+    <p>题库使用本机源码和虚构业务数据。接口地址以对应服务的 Controller 为准。</p>
+  </footer>
+</body>
+</html>

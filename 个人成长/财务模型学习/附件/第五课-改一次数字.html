@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>改一次数字，再读回来 · 财务模型学习</title>
+    <link rel="stylesheet" href="课程样式.css" />
+    <link rel="stylesheet" href="跟读样式.css" />
+    <script src="源码入口.js" defer></script>
+    <script src="互动练习.js" defer></script>
+    <script src="代码跟读.js" defer></script>
+  </head>
+  <body data-lesson="5">
+    <a class="skip" href="#content">跳到正文</a>
+    <header>
+      <div class="shell masthead">
+        <a class="brand" href="互动课堂.html">财务模型学习</a>
+        <nav class="course-links" aria-label="学习导航">
+          <a href="刷题.html?topic=write">刷题</a>
+          <a href="#code-reading-title">代码跟读</a>
+          <a href="../规划/学习计划.md">学习计划</a>
+        </nav>
+      </div>
+    </header>
+    <main class="shell">
+      <section class="hero" aria-labelledby="content">
+        <p class="eyebrow">第 5 课 / 共 12 课 · 写回与数据库执行</p>
+        <h1 id="content" tabindex="-1">改一次数字，再读回来</h1>
+        <p class="lede">把书上的 10 改成 11。先把 11 送去保存，再从小账里查一次，看有没有真的写进去。</p>
+      </section>
+      <noscript
+        ><p class="callout">
+          在浏览器中启用 JavaScript 后可操作练习。也可以打开<a href="../练习/案例与题目.md">纸笔题目</a
+          >。
+        </p></noscript
+      >
+      <div class="lesson-workspace">
+        <section class="panel" aria-labelledby="lab-title">
+          <h2 id="lab-title">模拟保存和刷新</h2>
+          <p class="first-look">
+            点“保存格子”，再点“刷新格子”。看“模型已保存”和“表格已读回”什么时候变。
+          </p>
+          <div class="controls">
+            <div class="field">
+              <label for="edit-quantity">待填销量（盒）</label
+              ><input type="number" id="edit-quantity" value="11" min="0" max="50" step="1" />
+            </div>
+            <div class="field">
+              <label for="write-access">写入权限</label
+              ><select id="write-access">
+                <option value="allowed">允许写入</option>
+                <option value="denied">禁止写入</option>
+              </select>
+            </div>
+          </div>
+          <div class="choice">
+            <input type="checkbox" id="audit-enabled" checked /><label for="audit-enabled"
+              >记录审计</label
+            >
+          </div>
+          <div class="actions">
+            <button type="button" id="save">保存格子</button
+            ><button type="button" id="refresh" class="secondary">刷新格子</button
+            ><button type="button" id="reset" class="secondary">重置演示</button>
+          </div>
+          <dl class="metrics">
+            <div>
+              <dt>表格已读回</dt>
+              <dd id="display-quantity">10 盒</dd>
+            </div>
+            <div>
+              <dt>模型已保存</dt>
+              <dd id="stored-quantity">10 盒</dd>
+            </div>
+            <div>
+              <dt>读回的收入</dt>
+              <dd id="display-revenue">100 元</dd>
+            </div>
+          </dl>
+          <p class="callout" id="save-result">
+            坐标为东店、1 月、零售、原味饼干、2026 年、预算 V1、销量。
+          </p>
+          <p id="audit-result" class="control-note">还没有成功写入的审计。</p>
+          <p id="lab-announcement" class="visually-hidden" role="status"></p>
+        </section>
+        <section class="panel exercise-card" aria-labelledby="exercise-title">
+          <h2 id="exercise-title">随堂练习</h2>
+          <p id="prompt">销量从 10 盒改为 11 盒，售价仍是每盒 10 元。重算后收入是多少？</p>
+          <form id="exercise" aria-describedby="prompt" autocomplete="off">
+            <div class="field">
+              <label for="answer">金额（元）</label
+              ><input type="number" id="answer" value="" min="0" max="10000" step="any" required />
+            </div>
+            <button type="submit">检查答案</button>
+            <p id="feedback" class="feedback" role="status"></p>
+          </form>
+          <details>
+            <summary>看提示</summary>
+            <p>按原坐标核对新销量。收入仍按销量乘售价计算。</p>
+          </details>
+        </section>
+      </div>
+      <section id="code-reading" class="panel" aria-labelledby="code-reading-title">
+        <h2 id="code-reading-title" tabindex="-1">代码跟读</h2>
+        <p id="code-reading-intro"></p>
+        <div class="codewalk-layout">
+          <ol class="codewalk-menu" id="codewalk-menu" aria-label="代码跟读步骤"></ol>
+          <section class="codewalk-panel" aria-labelledby="codewalk-title">
+            <h3 id="codewalk-title"></h3>
+            <p id="codewalk-plain" class="plain-step"></p>
+            <dl class="codewalk-io">
+              <div>
+                <dt>手上有什么</dt>
+                <dd id="codewalk-input"></dd>
+              </div>
+              <div>
+                <dt>这一步做什么</dt>
+                <dd id="codewalk-process"></dd>
+              </div>
+              <div>
+                <dt>会看见什么</dt>
+                <dd id="codewalk-output"></dd>
+              </div>
+            </dl>
+            <p id="codewalk-snippet-label" class="control-note" hidden></p>
+            <pre id="codewalk-snippet-box" hidden><code id="codewalk-snippet"></code></pre>
+            <div
+              class="table-scroll"
+              id="codewalk-data-container"
+              role="region"
+              aria-labelledby="codewalk-data-caption"
+              tabindex="0"
+            >
+              <table id="codewalk-data">
+                <caption id="codewalk-data-caption">
+                  本步骤的数据
+                </caption>
+                <thead>
+                  <tr></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p class="callout" id="codewalk-check"></p>
+            <details id="codewalk-excerpt" hidden>
+              <summary>Java 里怎么写</summary>
+              <pre><code></code></pre>
+            </details>
+            <ul class="codewalk-sources" id="codewalk-sources" aria-label="源码位置"></ul>
+          </section>
+        </div>
+      </section>
+      <section class="panel guide" aria-labelledby="guide-title">
+        <h2 id="guide-title">这一课记两件事</h2>
+        <p>输入框里写了 11。保存成功后，小账才记录 11。等表格再查一遍，才看到查回来的新数字。</p>
+        <p>审计是一条改数记录。可以用它看改的是哪个格子、从多少改到多少。</p>
+        <p class="reading"><a href="../源码导读.md">源码导读</a></p>
+      </section>
+    </main>
+    <footer class="shell">
+      <nav class="lesson-nav" aria-label="切换课时">
+        <a href="第四课-点一次刷新.html">← 第 4 课</a><a href="互动课堂.html">查看全部课时</a
+        ><a href="第六课-数据库怎样求合计.html">第 6 课 →</a>
+      </nav>
+      <p>课堂使用虚构数据。<a href="../练习/案例与题目.md">纸笔题目</a></p>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ClickHouse 怎样把几行变成合计 · 财务模型学习</title>
+    <link rel="stylesheet" href="课程样式.css" />
+    <link rel="stylesheet" href="跟读样式.css" />
+    <script src="源码入口.js" defer></script>
+    <script src="互动练习.js" defer></script>
+    <script src="代码跟读.js" defer></script>
+  </head>
+  <body data-lesson="6">
+    <a class="skip" href="#content">跳到正文</a>
+    <header>
+      <div class="shell masthead">
+        <a class="brand" href="互动课堂.html">财务模型学习</a>
+        <nav class="course-links" aria-label="学习导航">
+          <a href="刷题.html?topic=query">刷题</a>
+          <a href="#code-reading-title">代码跟读</a>
+          <a href="../规划/学习计划.md">学习计划</a>
+        </nav>
+      </div>
+    </header>
+    <main class="shell">
+      <section class="hero" aria-labelledby="content">
+        <p class="eyebrow">第 6 课 / 共 12 课 · 写回与数据库执行</p>
+        <h1 id="content" tabindex="-1">ClickHouse 怎样把几行变成合计</h1>
+        <p class="lede">
+          想知道两家店一共卖了多少钱。先从小账挑出两家店的记录，再把同一个月的钱加起来。
+        </p>
+      </section>
+      <noscript
+        ><p class="callout">
+          在浏览器中启用 JavaScript 后可操作练习。也可以打开<a href="../练习/案例与题目.md">纸笔题目</a
+          >。
+        </p></noscript
+      >
+      <div class="lesson-workspace">
+        <section class="panel" aria-labelledby="lab-title">
+          <h2 id="lab-title">从字段筛选到数据库合计</h2>
+          <p class="first-look">
+            换一家店或换一个月。对照 SQL 里的条件和下面入选的小账行，看哪几行还会被加进去。
+          </p>
+          <div class="controls">
+            <div class="field">
+              <label for="entity">组织</label
+              ><select id="entity">
+                <option value="TotalEntity">集团</option>
+                <option value="E01">东店</option>
+                <option value="E02">西店</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="channel">渠道</label
+              ><select id="channel">
+                <option value="TotalChannel">全部渠道</option>
+                <option value="Retail">零售</option>
+                <option value="Wholesale">批发</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="period">期间</label
+              ><select id="period">
+                <option value="all">1 月和 2 月</option>
+                <option value="M01">1 月</option>
+                <option value="M02">2 月</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-scroll" tabindex="0" role="region" aria-labelledby="sql-totals-caption">
+            <table id="sql-totals">
+              <caption id="sql-totals-caption">
+                该查询的分组合计
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">期间</th>
+                  <th scope="col">收入（元）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">1 月</th>
+                  <td>228</td>
+                </tr>
+                <tr>
+                  <th scope="row">2 月</th>
+                  <td>250</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <pre><code id="sql"></code></pre>
+          <details>
+            <summary>看参与求和的事实</summary>
+            <div class="table-scroll" tabindex="0" role="region" aria-labelledby="sql-rows-caption">
+              <table id="sql-rows">
+                <caption id="sql-rows-caption">
+                  参与计算的叶子记录
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">门店</th>
+                    <th scope="col">月份</th>
+                    <th scope="col">渠道</th>
+                    <th scope="col">收入（元）</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </details>
+          <p id="lab-announcement" class="visually-hidden" role="status"></p>
+        </section>
+        <section class="panel exercise-card" aria-labelledby="exercise-title">
+          <h2 id="exercise-title">随堂练习</h2>
+          <p id="prompt">集团 1 月、全部渠道的叶子收入有 100、32、80 和 16 元。合计是多少？</p>
+          <form id="exercise" aria-describedby="prompt" autocomplete="off">
+            <div class="field">
+              <label for="answer">金额（元）</label
+              ><input type="number" id="answer" value="" min="0" max="10000" step="any" required />
+            </div>
+            <button type="submit">检查答案</button>
+            <p id="feedback" class="feedback" role="status"></p>
+          </form>
+          <details>
+            <summary>看提示</summary>
+            <p>每笔叶子收入只加一次。</p>
+          </details>
+        </section>
+      </div>
+      <section id="code-reading" class="panel" aria-labelledby="code-reading-title">
+        <h2 id="code-reading-title" tabindex="-1">代码跟读</h2>
+        <p id="code-reading-intro"></p>
+        <div class="codewalk-layout">
+          <ol class="codewalk-menu" id="codewalk-menu" aria-label="代码跟读步骤"></ol>
+          <section class="codewalk-panel" aria-labelledby="codewalk-title">
+            <h3 id="codewalk-title"></h3>
+            <p id="codewalk-plain" class="plain-step"></p>
+            <dl class="codewalk-io">
+              <div>
+                <dt>手上有什么</dt>
+                <dd id="codewalk-input"></dd>
+              </div>
+              <div>
+                <dt>这一步做什么</dt>
+                <dd id="codewalk-process"></dd>
+              </div>
+              <div>
+                <dt>会看见什么</dt>
+                <dd id="codewalk-output"></dd>
+              </div>
+            </dl>
+            <p id="codewalk-snippet-label" class="control-note" hidden></p>
+            <pre id="codewalk-snippet-box" hidden><code id="codewalk-snippet"></code></pre>
+            <div
+              class="table-scroll"
+              id="codewalk-data-container"
+              role="region"
+              aria-labelledby="codewalk-data-caption"
+              tabindex="0"
+            >
+              <table id="codewalk-data">
+                <caption id="codewalk-data-caption">
+                  本步骤的数据
+                </caption>
+                <thead>
+                  <tr></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p class="callout" id="codewalk-check"></p>
+            <details id="codewalk-excerpt" hidden>
+              <summary>Java 里怎么写</summary>
+              <pre><code></code></pre>
+            </details>
+            <ul class="codewalk-sources" id="codewalk-sources" aria-label="源码位置"></ul>
+          </section>
+        </div>
+      </section>
+      <section class="panel guide" aria-labelledby="guide-title">
+        <h2 id="guide-title">这一课记两件事</h2>
+        <p>
+          数据库里的 FROM 告诉程序看哪张表，WHERE 挑出合条件的行。GROUP BY 把同一个月放在一堆。SUM
+          把这一堆的金额加起来。
+        </p>
+        <p>
+          项目里先要看模型连的是哪张表，接着看它拿哪种办法拼出 SQL。代码跟读里能看到负责这些步骤的 Java
+          方法。
+        </p>
+        <p class="reading"><a href="../源码导读.md">源码导读</a></p>
+      </section>
+    </main>
+    <footer class="shell">
+      <nav class="lesson-nav" aria-label="切换课时">
+        <a href="第五课-改一次数字.html">← 第 5 课</a><a href="互动课堂.html">查看全部课时</a
+        ><a href="第七课-本月和累计.html">第 7 课 →</a>
+      </nav>
+      <p>课堂使用虚构数据。<a href="../练习/案例与题目.md">纸笔题目</a></p>
+    </footer>
+  </body>
+</html>

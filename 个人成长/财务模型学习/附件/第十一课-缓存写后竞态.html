@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>缓存究竟该放什么 · 财务模型学习</title>
+    <link rel="stylesheet" href="课程样式.css" />
+    <link rel="stylesheet" href="跟读样式.css" />
+    <script src="源码入口.js" defer></script>
+    <script src="互动练习.js" defer></script>
+    <script src="代码跟读.js" defer></script>
+  </head>
+  <body data-lesson="11">
+    <a class="skip" href="#content">跳到正文</a>
+    <header>
+      <div class="shell masthead">
+        <a class="brand" href="互动课堂.html">财务模型学习</a>
+        <nav class="course-links" aria-label="学习导航">
+          <a href="刷题.html?topic=diagnosis">刷题</a>
+          <a href="#code-reading-title">代码跟读</a>
+          <a href="../规划/学习计划.md">学习计划</a>
+        </nav>
+      </div>
+    </header>
+    <main class="shell">
+      <section class="hero" aria-labelledby="content">
+        <p class="eyebrow">第 11 课 / 共 12 课 · 缓存与接手练习</p>
+        <h1 id="content" tabindex="-1">缓存究竟该放什么</h1>
+        <p class="lede">店里改了小账。有人手里还拿着旧抄本。要弄清楚，下一次来问的人会看到哪一个数。</p>
+      </section>
+      <noscript
+        ><p class="callout">
+          在浏览器中启用 JavaScript 后可操作练习。也可以打开<a href="../练习/案例与题目.md">纸笔题目</a
+          >。
+        </p></noscript
+      >
+      <div class="lesson-workspace">
+        <section class="panel" aria-labelledby="lab-title">
+          <h2 id="lab-title">重放一次写后竞态</h2>
+          <p class="first-look">
+            先用允许回填的办法走一遍，再用核对代次的办法走一遍。比一比查到的是 10 还是 11。
+          </p>
+          <div class="controls">
+            <div class="field">
+              <label for="guard">旧请求回填策略</label
+              ><select id="guard">
+                <option value="invalidate">失效后允许回填</option>
+                <option value="version">校验失效代次再回填</option>
+              </select>
+            </div>
+          </div>
+          <ol class="flow" id="race-flow">
+            <li>甲缓存未命中，读到旧值</li>
+            <li>乙写入新值</li>
+            <li>通知缓存失效</li>
+            <li>甲尝试发布旧值</li>
+            <li>下一次查询</li>
+          </ol>
+          <div class="actions">
+            <button type="button" id="previous-step" class="secondary">看上一步</button
+            ><button type="button" id="next-step">推进一步</button>
+          </div>
+          <dl class="metrics">
+            <div>
+              <dt>数据库值</dt>
+              <dd id="db-value">10</dd>
+            </div>
+            <div>
+              <dt>甲节点缓存</dt>
+              <dd id="cache-value">空</dd>
+            </div>
+            <div>
+              <dt>最近一次读取</dt>
+              <dd id="observed-value">—</dd>
+            </div>
+          </dl>
+          <p class="callout" id="race-note">准备开始。源数据为 10，下一次写入会把值改成 11。</p>
+          <details>
+            <summary>试一次缓存过期</summary>
+            <p>这个小例子的有效时间为 2 秒，从最近一次装载算起。</p>
+            <dl class="metrics">
+              <div>
+                <dt>模拟时钟</dt>
+                <dd id="ttl-time">0 秒</dd>
+              </div>
+              <div>
+                <dt>缓存状态</dt>
+                <dd id="ttl-value">空</dd>
+              </div>
+            </dl>
+            <div class="actions">
+              <button type="button" id="ttl-read" class="secondary">读一次</button
+              ><button type="button" id="ttl-advance" class="secondary">经过 1 秒</button
+              ><button type="button" id="ttl-reset" class="secondary">重置时钟</button>
+            </div>
+            <p class="callout" id="ttl-note">先读取一次。缓存记录将保存 2 秒。</p>
+          </details>
+          <p id="lab-announcement" class="visually-hidden" role="status"></p>
+        </section>
+        <section class="panel exercise-card" aria-labelledby="exercise-title">
+          <h2 id="exercise-title">随堂练习</h2>
+          <p id="prompt">缓存已失效，旧请求又回来并发布旧值。下一次读缓存可能看见什么？</p>
+          <form id="exercise" aria-describedby="prompt" autocomplete="off">
+            <fieldset>
+              <legend>选一个答案</legend>
+              <div class="choice">
+                <input id="answer-0" value="0" type="radio" name="answer" required /><label
+                  for="answer-0"
+                  >刚写入的新值 11</label
+                >
+              </div>
+              <div class="choice">
+                <input id="answer-1" value="1" type="radio" name="answer" required /><label
+                  for="answer-1"
+                  >被重新填入的旧值 10</label
+                >
+              </div>
+              <div class="choice">
+                <input id="answer-2" value="2" type="radio" name="answer" required /><label
+                  for="answer-2"
+                  >一定没有任何数据</label
+                >
+              </div>
+            </fieldset>
+            <button type="submit">检查答案</button>
+            <p id="feedback" class="feedback" role="status"></p>
+          </form>
+          <details>
+            <summary>看提示</summary>
+            <p>失效发生在前。想一想甲节点后来向缓存写了什么。</p>
+          </details>
+        </section>
+      </div>
+      <section id="code-reading" class="panel" aria-labelledby="code-reading-title">
+        <h2 id="code-reading-title" tabindex="-1">代码跟读</h2>
+        <p id="code-reading-intro"></p>
+        <div class="codewalk-layout">
+          <ol class="codewalk-menu" id="codewalk-menu" aria-label="代码跟读步骤"></ol>
+          <section class="codewalk-panel" aria-labelledby="codewalk-title">
+            <h3 id="codewalk-title"></h3>
+            <p id="codewalk-plain" class="plain-step"></p>
+            <dl class="codewalk-io">
+              <div>
+                <dt>手上有什么</dt>
+                <dd id="codewalk-input"></dd>
+              </div>
+              <div>
+                <dt>这一步做什么</dt>
+                <dd id="codewalk-process"></dd>
+              </div>
+              <div>
+                <dt>会看见什么</dt>
+                <dd id="codewalk-output"></dd>
+              </div>
+            </dl>
+            <p id="codewalk-snippet-label" class="control-note" hidden></p>
+            <pre id="codewalk-snippet-box" hidden><code id="codewalk-snippet"></code></pre>
+            <div
+              class="table-scroll"
+              id="codewalk-data-container"
+              role="region"
+              aria-labelledby="codewalk-data-caption"
+              tabindex="0"
+            >
+              <table id="codewalk-data">
+                <caption id="codewalk-data-caption">
+                  本步骤的数据
+                </caption>
+                <thead>
+                  <tr></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p class="callout" id="codewalk-check"></p>
+            <details id="codewalk-excerpt" hidden>
+              <summary>Java 里怎么写</summary>
+              <pre><code></code></pre>
+            </details>
+            <ul class="codewalk-sources" id="codewalk-sources" aria-label="源码位置"></ul>
+          </section>
+        </div>
+      </section>
+      <section class="panel guide" aria-labelledby="guide-title">
+        <h2 id="guide-title">这一课记两件事</h2>
+        <p>为了查得快，先留一份手边的副本，这叫缓存。原来那份账改了，手边的旧副本也要更新或作废。</p>
+        <p>旧的读请求可能晚回来。版本记号就像给副本标第几版。写回前看看手里的版本还对不对。</p>
+        <p class="reading"><a href="../源码导读.md">源码导读</a></p>
+      </section>
+    </main>
+    <footer class="shell">
+      <nav class="lesson-nav" aria-label="切换课时">
+        <a href="第十课-比较压测场景.html">← 第 10 课</a><a href="互动课堂.html">查看全部课时</a
+        ><a href="第十二课-接手排障.html">第 12 课 →</a>
+      </nav>
+      <p>课堂使用虚构数据。<a href="../练习/案例与题目.md">纸笔题目</a></p>
+    </footer>
+  </body>
+</html>
