@@ -18,21 +18,6 @@
   标签：功能
   优先级：low
   首版核心功能要实现各个报告的自动化产出
-
-## 进行中
-- [ ] 替换es中间件
-  服务：平台
-  标签：优化
-  优先级：medium
-  截止：2026-12-18
-  分支：codex/search-middleware-replacement
-- [ ] 【三一】标准sso新增“授信票据”模式
-  服务：平台
-  标签：功能
-  优先级：critical
-  截止：2026-11-24
-  平台前后端分支：codex/trusted-ticket-sso
-  gateway分支：jdk21
 - [ ] 【宝胜】网关小概率丢响应包
   服务：平台
   标签：工单
@@ -46,11 +31,49 @@
   deepfos-platform：
   -Dserver.tomcat.accesslog.enabled=true
   -Dserver.tomcat.accesslog.directory=/tmp/tomcat-access
-- [ ] 适配tid
+- [ ] 首次登录支持验证码校验
+  服务：平台
+  标签：功能
+  优先级：medium
+
+## 进行中
+- [ ] 替换es中间件
   服务：平台
   标签：优化
   优先级：medium
-  截止：2026-11-24
+  截止：2026-12-18
+  分支：codex/search-middleware-replacement
+- [ ] 学习财务模型
+  服务：电子表格
+  标签：琐事
+  优先级：high
+- [ ] 平台缓存升级代次键
+  服务：平台
+  标签：优化
+  优先级：medium
+  分支：element-cache-generation
+- [ ] 【大疆】oss spi接入
+  服务：平台
+  标签：功能
+  优先级：high
+  截止：2026-12-11
+  分支：proj_dajiang
+- [ ] 【蚂蚁】压测自定义脚本
+  服务：平台
+  标签：功能
+  优先级：high
+  截止：2026-12-08
+- [ ] 浮动行表分页导出包含列头筛选
+  服务：电子表格
+  标签：功能
+  优先级：high
+  截止：2026-12-10
+- [ ] 【华宝】Account单独维护漏洞
+  服务：平台
+  标签：工单
+  优先级：medium
+  截止：2026-12-07
+  分支：proj_huabao
 
 ## 等待中
 - [ ] 电子表格支持全部下载中心导出
@@ -64,43 +87,58 @@
   优先级：medium
   分支：codex/floating-column-conditions
   需求：https://proinnova.yuque.com/ys1krd/ah9dqq/ggsiyovvbtit4i13
-- [ ] 适配gaussdb-pg/mysql
+- [ ] 平台增加op登出接口
   服务：平台
   标签：迭代
-  优先级：critical
-  截止：2026-11-20
-- [ ] 【三一】飞书sso接入
-  服务：平台
-  标签：工单
   优先级：high
-  截止：2026-11-20
-  分支：proj_sanyi
-  fix：sso构建认证且重定向接口支持传入redirect&标准sso回调忽略ssoCode匹配
+  截止：2026-12-04
+  /s/*接口路径
+  入参可指定命中user_info表的字段key去匹配用户
 
 ## 近期完成
-- [x] kingbase语句修复
-  服务：平台
-  标签：优化
-  优先级：medium
-- [x] 【华润医商】用户组优化
+- [x] 平台不存在用户验证码显示漏洞修复
   服务：平台
   标签：优化
   优先级：high
-- [x] 【蚂蚁】center覆盖率攻坚
-  服务：电子表格
-  标签：琐事
+  截止：2026-12-01
+- [x] setCookie按后端续期策略走
+  服务：平台
+  标签：优化
   优先级：high
-- [x] 【蚂蚁】同步修复筛选器联动层级空洞导致引用未替换
-  服务：电子表格
-  标签：工单
-  优先级：medium
-  分支：codex/fix-filter-cascade-level-gaps
+  截止：2026-12-02
+- [x] 【蚂蚁】缓存优化
+  服务：平台
+  标签：优化
+  优先级：high
+  截止：2026-12-04
 
 ## 已完成
 - [x] 徐工企业logo上传限制
   标签：工单
   优先级：low
   限制修改为2M
+- [x] 【三一】飞书sso接入
+  服务：平台
+  标签：工单
+  优先级：high
+  截止：2026-11-20
+  分支：proj_sanyi
+  fix：sso构建认证且重定向接口支持传入redirect&标准sso回调忽略ssoCode匹配
+- [x] 适配tid
+  服务：平台
+  标签：优化
+  优先级：medium
+  截止：2026-11-24
+- [x] 【蚂蚁】重复度攻坚
+  服务：电子表格
+  标签：琐事
+  优先级：high
+  截止：2026-11-27
+- [x] cloud漏洞修复
+  服务：平台
+  标签：优化
+  优先级：high
+  截止：2026-12-06
 - [x] 东电压测技术支持
   优先级：high
   截止：2026-08-09
@@ -126,6 +164,10 @@
   标签：优化
   优先级：medium
   截止：2026-09-17
+- [x] 【华润医商】用户组优化
+  服务：平台
+  标签：优化
+  优先级：high
 - [x] 平台单库配置
   优先级：medium
   截止：2026-09-03
@@ -226,6 +268,31 @@
   优先级：medium
   分支：codex/table-display-settings
   需求：https://proinnova.yuque.com/ys1krd/ah9dqq/qxg7bwt20e9mf45f
+- [x] 【蚂蚁】同步修复筛选器联动层级空洞导致引用未替换
+  服务：电子表格
+  标签：工单
+  优先级：medium
+  分支：codex/fix-filter-cascade-level-gaps
+- [x] 适配gaussdb-pg/mysql
+  服务：平台
+  标签：迭代
+  优先级：critical
+  截止：2026-11-20
+- [x] 【蚂蚁】center覆盖率攻坚
+  服务：电子表格
+  标签：琐事
+  优先级：high
+- [x] kingbase语句修复
+  服务：平台
+  标签：优化
+  优先级：medium
+- [x] 【三一】标准sso新增“授信票据”模式
+  服务：平台
+  标签：功能
+  优先级：critical
+  截止：2026-11-24
+  平台前后端分支：codex/trusted-ticket-sso
+  gateway分支：jdk21
 - [x] 禁止多端登录
   优先级：high
   截止：2026-08-25
